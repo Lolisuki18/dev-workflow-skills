@@ -20,7 +20,7 @@ description: "Audits an existing codebase in strictly read-only mode: surveys st
 2. Classify:
    - **Stack type:** Frontend / Backend / Full-stack (and framework, language, DB).
    - **Scale / Level:** map to `fresh | junior | mid | senior` = coursework/demo, thesis/portfolio, production of moderate complexity, production of high complexity. Use the level declared in `plan/` or README if present, otherwise infer and mark `[Inferred from code — needs confirmation]` for the user to correct. Evidence: tests, CI, deploy config, users, logging, migrations. Calibrate severity to scale (a missing rate limiter is Low for a coursework demo, High for a public API).
-3. **Small scope (read-only skill):** if the target scope (or repo) has ≤ 6 source files (or ≤ ~500 lines), skip the module-selection stop below: audit all of them and go directly to Step 2–3. When no dependency manifest or lockfile exists (e.g. stdlib-only projects), mark the dependency audit step in `references/security-and-ops.md` as N/A.
+3. **Small scope (read-only skill):** if the target scope (or repo) has ≤ 6 source files (or ≤ ~500 lines), skip the module-selection stop below: audit all of them and go directly to Step 2–3. When no external dependencies or lockfile exist (e.g. stdlib-only projects), mark the dependency audit step in `references/security-and-ops.md` as N/A.
 4. Otherwise propose **3–5 critical modules** to deep-scan (or all modules if fewer than 3 exist), each with one line of why.
 5. **STOP and ask** the user to approve or change the list (and the scale if unsure). Do not deep-scan before the answer. If the user said "scan everything", still confirm the module list in one message.
 

@@ -78,12 +78,12 @@ If the test command is unclear, read the README/scripts/CI config rather than gu
 
 - One behavior per test; descriptive names that state scenario and expectation (e.g. `rejects_empty_title`).
 - Arrange–Act–Assert; deterministic: no real network, no dependence on current time/random without control, no order dependence between tests.
-- Prefer real objects and in-memory fixtures; mock only external boundaries (HTTP, email, clock, payment).
+- Prefer real objects and in-memory fixtures; mock only external boundaries (HTTP, email, clock, payment; e.g. `t.mock.timers` in `node:test`).
 - Each test must be able to FAIL: assert concrete values, not just "no exception". Avoid snapshot-only assertions for logic.
 - Reference the case ID or requirement in the test name or a short comment (`// R2 boundary`) to keep traceability.
 - A regression test must be run against the unfixed code first and must fail there; a case that passes before the fix cannot catch the bug, so label it "guard, not regression".
 - Do not weaken or delete existing tests; do not leave `skip`/`only` behind.
-- A test that exposes a REAL defect stays in the suite only with an explicit expected-failure marker the framework supports (`unittest.expectedFailure`, pytest `xfail(strict=True)`, `test.fails`...) and a link to the defect; otherwise report it in chat without committing a red test. Never leave CI silently red.
+- A test that exposes a REAL defect stays in the suite only with an explicit expected-failure marker the framework supports (`unittest.expectedFailure`, pytest `xfail(strict=True)`, `test.fails`, or `t.todo()` in `node:test`, which has no `xfail`) and a link to the defect; otherwise report it in chat without committing a red test. Never leave CI silently red.
 
 ## Step 5 — Run and report (real results)
 

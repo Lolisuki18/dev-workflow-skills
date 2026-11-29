@@ -36,7 +36,7 @@ Use only the parts that match the stack. Each line is a question to answer from 
 - TLS enforced; sensitive columns encrypted where the data class requires it.
 
 ## Dependencies and supply chain
-- Lockfile committed; versions pinned.
+- Lockfile committed; versions pinned (N/A when no external dependencies exist).
 - Name each vulnerable package with version and advisory id only after checking the advisory source; do not guess CVE numbers.
 - Install scripts and unusual packages (typosquats, abandoned) flagged.
 
@@ -58,6 +58,7 @@ Use only the parts that match the stack. Each line is a question to answer from 
 ## BaaS, Mobile & Framework Pitfalls
 - Supabase/Firebase: Row Level Security (RLS) enabled with explicit policies on every exposed table; `service_role` / admin credentials never shipped in client bundles.
 - ASP.NET Core Minimal APIs: DataAnnotations (`[Range]`, `[Required]`) are ignored unless `builder.Services.AddValidation()` (.NET 10+) or an endpoint filter is registered.
+- Node.js / `node:http`: `req.on('data')` without a byte cap or timeout (DoS/OOM); `http.createServer(async ...)` without top-level `try/catch` (unhandled rejection); static file serving with `path.join` without verifying `path.resolve(...)` stays inside the public root.
 - NestJS: `ValidationPipe` needs `forbidNonWhitelisted: true` (alongside `whitelist: true`) to reject unknown fields, and `@UseGuards` / `APP_GUARD` on protected routes.
 - Go: SQL built with `fmt.Sprintf` instead of `database/sql` placeholders; `http.Server` without read/header timeouts and `http.Client` without timeout; request bodies not capped (`http.MaxBytesReader`); `math/rand` used for tokens or IDs (use `crypto/rand`); `InsecureSkipVerify: true`; `exec.Command("sh", "-c", input)`; user input in `filepath.Join` without a check against `..`; `text/template` used for HTML (`html/template` escapes). Run `govulncheck ./...` if available.
 - Rust: `unsafe` blocks without a justification; `unwrap`/`expect`/indexing on user input (panic = denial of service); panics reachable from handlers; arithmetic on untrusted numbers (release builds wrap on overflow unless overflow checks are enabled; use `checked_*`); SQL via `format!` instead of bound parameters; `Command::new("sh").arg("-c")` with input. Run `cargo audit` if available.

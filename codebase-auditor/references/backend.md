@@ -42,7 +42,7 @@ Check only what applies to the detected framework. Cite `file:line` for every hi
 - Debug leftovers: `print`, `console.log`, `System.out.println`, `var_dump`, TODO/FIXME on critical paths.
 
 ## Stack-specific hints (only if detected)
-- **Node/Express/Nest:** unhandled promise rejections, missing `await`, middleware order (auth before routes), body size limits.
+- **Node/Express/Nest (`node:http`):** unhandled promise rejections (including `http.createServer(async ...)`), missing `await`, middleware order (auth before routes), body size limits, `fs.readFileSync` inside request handlers blocking the event loop, `new URL(req.url)` throwing on malformed URLs.
 - **Python/Django/FastAPI/Flask:** `DEBUG=True` in prod config, `ALLOWED_HOSTS`, raw queries, blocking calls in async handlers, mutable default args.
 - **Java/Spring:** `@Transactional` on private/self-invoked methods, entities exposed as API models, lazy-loading outside session, field injection overuse.
 - **.NET:** missing `async` all the way, `DbContext` lifetime, model validation attributes unused, exceptions as control flow.

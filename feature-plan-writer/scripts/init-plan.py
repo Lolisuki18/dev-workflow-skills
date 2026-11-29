@@ -91,8 +91,17 @@ def plan_is_tracked(root: Path) -> bool:
         return False
 
 
-def remove_gitignore_entry(root: Path) -> str:
+def plan_is_shared(root: Path) -> bool:
+    """True if --share was previously enabled via plan/.shared."""
+    return (root / "plan" / ".shared").exists()
+
+
+def remove_gitignore_entry(root: Path, mark_shared: bool = False) -> str:
     """--share: drop the plan/ line so plans can be committed."""
+    if mark_shared:
+        plan_dir = root / "plan"
+        plan_dir.mkdir(exist_ok=True)
+        (plan_dir / ".shared").write_text("plans shared with git (auto-gitignore disabled)\n", encoding="utf-8")
     gi = root / ".gitignore"
     if not gi.exists():
         return "not-present"
@@ -107,6 +116,8 @@ def remove_gitignore_entry(root: Path) -> str:
 def ensure_gitignore(root: Path) -> str:
     if plan_is_tracked(root):
         return "skipped-tracked"
+    if plan_is_shared(root):
+        return "skipped-shared"
     gi = root / ".gitignore"
     if not gi.exists():
         gi.write_text("plan/\n", encoding="utf-8")
@@ -124,6 +135,8 @@ def gitignore_state(root: Path) -> str:
     """Read-only twin of ensure_gitignore for --check: what the plan-creation call would do."""
     if plan_is_tracked(root):
         return "skipped-tracked"
+    if plan_is_shared(root):
+        return "skipped-shared"
     gi = root / ".gitignore"
     if not gi.exists():
         return "would-create"
@@ -209,13 +222,13 @@ def main() -> int:
         print(f"gitignore={gitignore_state(root)}")
         return 0
     if args.share and not args.title:
-        gi_action = remove_gitignore_entry(root)
+        gi_action = remove_gitignore_entry(root, mark_shared=not args.check)
         print(f"plan_dir={'exists' if plan_dir.is_dir() else 'missing'}")
         print(f"next_plan={number}")
         print(f"gitignore={gi_action}")
         return 0
 
-    status = remove_gitignore_entry(root) if args.share else ensure_gitignore(root)
+    status = remove_gitignore_entry(root, mark_shared=True) if args.share else ensure_gitignore(root)
     print(f"gitignore={status}")
 
     if args.check:

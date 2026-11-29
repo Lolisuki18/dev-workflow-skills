@@ -31,7 +31,7 @@ Sub-skills invoked from a phase (`feature-plan-writer`, `test-case-writer`, `cod
 
 Before Phase 1, judge the size from the request and a quick look at the repo:
 
-- **Trivial** (one file or a few lines; typo, rename, copy change, config tweak, obvious one-line bug): do NOT run the 5 phases. Say in one line that you are using light mode, make the change, run the project's format/lint/test commands for that file, and report. No plan file, no phase labels.
+- **Trivial** (one file or a few lines; typo, rename, copy change, config tweak, obvious one-line bug plus its regression test): do NOT run the 5 phases. Say in one line that you are using light mode, make the change, run the project's format/lint/test commands for that file, and report (or hand off to `../bug-investigator/` if diagnosis is needed). No plan file, no phase labels.
 - **Small** (one self-contained behavior, ≤ ~3 files, no schema/API/contract change): light mode with a mini-plan: state in 3–5 bullets what you will change, wait for the user's "ok", implement, then run or add the relevant tests (`test-case-writer`). Use `[Light mode]` as the label. Skip `plan/` files and the final audit.
 - **Normal / Large** (new feature, several modules, new data model or API, greenfield, anything the user calls a project): run all 5 phases below.
 

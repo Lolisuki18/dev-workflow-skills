@@ -122,6 +122,13 @@ class InitPlanTests(TempRepo):
         self.assertEqual(self.gitignore().splitlines(), ["node_modules", ".env"])
         self.assertEqual(kv(self.init("--check", "--share").stdout)["gitignore"], "not-present")
 
+    def test_share_before_first_plan_persists(self):
+        self.init("--share")
+        self.assertTrue((self.root / "plan" / ".shared").exists())
+        r = self.init("First")
+        self.assertEqual(kv(r.stdout)["gitignore"], "skipped-shared")
+        self.assertIsNone(self.gitignore())
+
     def test_tracked_plan_dir_is_left_alone(self):
         self.init("Demo")
         subprocess.run(["git", "add", "-f", "plan/001-demo.md"], cwd=self.root, check=True)

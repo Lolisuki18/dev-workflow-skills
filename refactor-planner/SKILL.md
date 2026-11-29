@@ -18,7 +18,7 @@ Begin EVERY response with a step label: `[Refactor 1/5: Scope]` · `[Refactor 2/
 - Reply in the user's language; keep identifiers in English.
 - Behavior is frozen. A refactor never mixes with a feature or bug fix. If you find a bug on the way, list it and leave it, unless the user agrees to a separate step.
 - Every claim about code cites `file:line`. Never report a check as passing unless you ran it.
-- Work on a branch or a clean working tree. If `git status` is dirty, ask the user to commit or stash first.
+- Work on a branch or a clean working tree when executing edits (Step 4). Read-only planning (Steps 1–3) may proceed on a dirty working tree, but if `git status` is dirty before Step 4, ask the user to commit or stash first.
 - Agent-agnostic: "run the tests", "search the code" mean whatever tools you have.
 
 ## Step 1 — Scope

@@ -181,8 +181,8 @@ def main() -> int:
             return 3
         return 0
 
-    if not args.title and not args.check:
-        ap.error("title required unless --check")
+    if not args.title and not args.check and not args.share:
+        ap.error("title required unless --check or --share")
 
     names = sorted(p.name for p in plan_dir.glob("*.md")) if plan_dir.is_dir() else []
     numbered = [n for n in names if NUM_RE.match(n) and not DATE_RE.match(n)]
@@ -207,6 +207,12 @@ def main() -> int:
         print(f"plan_dir={'exists' if plan_dir.is_dir() else 'missing'}")
         print(f"next_plan={number}")
         print(f"gitignore={gitignore_state(root)}")
+        return 0
+    if args.share and not args.title:
+        gi_action = remove_gitignore_entry(root)
+        print(f"plan_dir={'exists' if plan_dir.is_dir() else 'missing'}")
+        print(f"next_plan={number}")
+        print(f"gitignore={gi_action}")
         return 0
 
     status = remove_gitignore_entry(root) if args.share else ensure_gitignore(root)

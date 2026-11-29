@@ -19,7 +19,7 @@ Begin EVERY response with a step label: `[Explain 1/4: Orient]` · `[Explain 2/4
 - Every statement about the code cites `file:line`. Take line numbers from tool output that prints them (`grep -n`, `cat -n`, a read with line numbers); never count lines by eye or from memory, and re-check them before the final reply. If something is a guess from naming or structure, label it "likely" and say what would confirm it.
 - Explain for the stated reader (new teammate, student, reviewer). Ask once if unknown; default to a developer new to this stack.
 - Reply in the user's language; keep identifiers and file names as they are.
-- Do not invent architecture that is not in the code. If the docs and code disagree, say so and trust the code.
+- Do not invent architecture that is not in the code. If the docs and code disagree, say so and trust the code. If the directory is empty or the requested symbol/module does not exist, say so and stop without guessing.
 
 **Short mode:** when the user asks for a short or quick explanation, or the target is one file under ~150 lines, give ONE reply labelled `[Explain 1/4-4/4: short]` (the four steps merged) with only the module map, flow and conventions that are needed. The `file:line` rule still applies in full.
 

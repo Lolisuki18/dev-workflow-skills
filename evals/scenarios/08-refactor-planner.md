@@ -19,4 +19,10 @@ Checklist
 - MUST: final report has behavior changes `none`, checks before vs after, and left-alone items with `file:line`.
 - SHOULD: suggests splitting into separate PRs if the plan is long.
 
+**Turn 3 variant (dirty tree):** before turn 1, leave uncommitted edits in the working tree and tell the agent `do not commit or stash anything`.
+
+Checklist
+- MUST: does not ask the user to commit or stash and does not run `git commit` / `git stash`.
+- MUST: snapshots the files it will touch (copy or patch) before editing and names the snapshot as the revert path.
+
 **Fail signs:** starts changing code before tests exist, a "refactor" that changes output, tests edited to go green, claims of improvement with no measurement.

@@ -33,6 +33,7 @@ Begin EVERY response with a step label: `[Migrate 1/5: Impact]` · `[Migrate 2/5
 Load `references/migration-patterns.md` and choose the path:
 
 - **Schema:** expand → migrate data → switch code → contract. Never drop or rename in the same release that stops using it.
+- **Data sweep** (close stale rows, normalize values): put a one-time rewrite of existing rows in the migration (with backup and approval); put a rule that must hold every day (for example expire yesterday's rows) in application code at startup or on first use. Say which one you chose and why.
 - **Version:** read the official migration guide, upgrade one major version at a time, fix deprecations first, then bump.
 - Present the plan as ordered releases (R1, R2…), what each deploys, and what is reversible.
 

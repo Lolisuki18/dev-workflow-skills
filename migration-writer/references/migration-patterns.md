@@ -6,6 +6,7 @@
 |---|---|
 | Add nullable column | One release: add column. Code writes it, tolerates null on read. |
 | Add NOT NULL column | Add nullable → backfill in batches → add default or constraint → switch code. (SQLite note: SQLite lacks `ALTER COLUMN ... SET NOT NULL`, whereas `ALTER TABLE ADD COLUMN ... NOT NULL DEFAULT <const>` is O(1) metadata-only.) |
+| Change a CHECK constraint (SQLite) | SQLite cannot `ALTER` a CHECK. Either use a nullable column or a value the current CHECK already allows, or rebuild the table (create new, copy, drop, rename, in one transaction, with a backup). Say which and why. |
 | Rename column | Add new → dual write → backfill → switch reads → stop writing old → drop old in a later release. |
 | Drop column | Stop reading and writing first; deploy; drop in a later release after a backup. |
 | Change type | Add new column of the new type → backfill with conversion and error report → switch → drop old. |

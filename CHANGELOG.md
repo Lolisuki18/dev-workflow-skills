@@ -4,6 +4,17 @@ Format: newest first. Skills are prompts, so "breaking" means a change in behavi
 
 ## [Unreleased]
 
+### Changed
+- Friction fixes from a second real run (Queueline): project-root rule in `feature-plan-writer`, `dev-lifecycle` and `ci-cd-setup`; `init-plan.py` and `plan-gate.py` now default to the nearest `plan/` or project manifest upward (then the git toplevel), `init-plan.py` prints `warning=` when that is not the cwd, `plan-gate.py` honors `--root` / `PLAN_ROOT`. 4 new tests.
+- `dev-lifecycle`: an already approved plan skips Phases 1-2; files that only split a listed module need no stop; Phase 4 table-before-tests allows the same turn; traceability may cite test names above ~20 tests; formatter question goes in the Phase 1 batch; one additive endpoint no longer forces Normal mode by itself.
+- `feature-plan-writer`: standalone runs state Level/Architecture assumptions instead of asking when the brief is enough; Vietnamese messages are translated; the file list may be refined during implementation.
+- `test-case-writer`: re-invocation on a subset extends the existing table; tests may be cited by name.
+- `ci-cd-setup`: sub-folder workflow placement (toplevel with `working-directory` and `paths`), PR and push triggers, plain `python -m unittest`, zero-install YAML check.
+- `refactor-planner`: snapshot instead of commit/stash when the user forbids both; one merged stop when the scope is already approved.
+- `bug-investigator`: UI-only bug with no runner (structural check plus browser check); `performance-profiler`: large share but tiny absolute cost is reported, not optimized; `migration-writer`: SQLite CHECK constraint and data sweep placement.
+- `codebase-auditor` / `security-reviewer`: reuse an earlier scope approval; `architecture-rules.md` loaded only when it applies.
+- Evals: scenarios 13 (project in a subfolder) and 14 (approved plan exists), dirty-tree variant in 08.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

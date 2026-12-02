@@ -16,6 +16,7 @@ Begin EVERY response with a step label: `[CI 1/4: Detect]` · `[CI 2/4: Design]`
 ## Ground rules
 
 - Reply in the user's language; keep identifiers in English.
+- **Project root:** if the project is a subfolder of a larger git repository (git toplevel differs from the project folder), the project root is the folder the user named, else the folder containing the project's manifest. Keep generated files under it (except the workflow, below) and scope git log/diff to that path. GitHub only reads the toplevel `.github/workflows`: if the repo's CI runs from the toplevel, put the workflow there with `defaults.run.working-directory` and a `paths:` filter for the project folder (a workflow inside the subfolder never runs); say so when you follow a sibling's subfolder precedent.
 - Commands in the pipeline must exist in the repo (`package.json` scripts, `Makefile`, build files). Never invent a script, flag, image tag or action version: check the repo and the official docs, and cite what you used.
 - **Secrets:** never write a real secret, token or password into any file. Use the CI provider's secret store and document the names. Add `.env` to ignore files and provide `.env.example`.
 - Never trigger a real deploy, push an image or create cloud resources. Writing files and local checks only, unless the user explicitly asks for more.
@@ -29,7 +30,7 @@ Begin EVERY response with a step label: `[CI 1/4: Detect]` · `[CI 2/4: Design]`
 
 ## Step 2 — Design
 
-Present a short plan: stages (install → lint → type-check → test → build → package → deploy), triggers, caches, matrix (versions or OS only if the project supports them), environments and approvals, secret names needed. Keep the first version small: a green build and test on every PR beats an elaborate pipeline.
+Present a short plan: stages (install → lint → type-check → test → build → package → deploy), triggers, caches, matrix (versions or OS only if the project supports them), environments and approvals, secret names needed. Triggers: pull requests to the default branch AND pushes to it, so the project's tests actually run. Keep the first version small: a green build and test on every PR beats an elaborate pipeline.
 
 ### HARD STOP
 Wait for approval before writing files. Hosting and deploy choices are the user's. Small scope (≤ ~5 files, e.g. one workflow file): state the plan, wait for approval, then write; no separate stops.
@@ -45,7 +46,7 @@ Load `references/pipeline-templates.md` for structure and adapt it to the detect
 
 ## Step 4 — Verify & hand over
 
-1. Run what can run locally: lint the YAML (if no YAML parser is installed, state "syntax not machine-checked" and list the manual checks: indentation, keys; do not claim it validated), build the image (`docker build`), run the container's health or test command, run the test command the pipeline uses. Report real results; say what could not be run (the pipeline itself only runs on the provider).
+1. Run what can run locally: lint the YAML (zero-install fallback: `docker compose config` for compose files, or `python -c "import yaml"` / `ruby -ryaml` when present; if no YAML parser is installed, state "syntax not machine-checked" and list the manual checks: indentation, keys; do not claim it validated), build the image (`docker build`), run the container's health or test command, run the test command the pipeline uses. Report real results; say what could not be run (the pipeline itself only runs on the provider).
 2. List the manual steps the user must do: add secrets, enable branch protection, set up environments.
 3. Report:
 

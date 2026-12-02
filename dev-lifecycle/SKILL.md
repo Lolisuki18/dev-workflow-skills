@@ -21,7 +21,8 @@ Sub-skills invoked from a phase (`feature-plan-writer`, `test-case-writer`, `cod
 
 ## Ground rules
 
-- Reply in the user's language (Vietnamese in, Vietnamese out). Keep code identifiers in English.
+- Reply in the user's language (Vietnamese in, Vietnamese out); the Vietnamese prompts and templates in this skill are examples, translate them. Keep code identifiers in English.
+- **Project root:** if the project is a subfolder of a larger git repository (git toplevel differs from the project folder), the project root is the folder the user named, else the folder containing the project's manifest. Pass it explicitly (e.g. `--root .`), keep `plan/` and artifacts under it, and scope git log/diff to that path.
 - Agent-agnostic: say "inspect the repo", "run the lint/test commands" — use whatever tools your environment offers.
 - Anti-hallucination: every claim about existing code cites `file:line`. Never import or recommend a library that is not installed or declared in the manifest unless you flag it as a NEW dependency and ask first.
 - Templates for each phase output: Phase 1 in `references/phase-templates.md` (load it when producing the first Phase 1 output); Phases 2-5 in `references/phase-templates-p2-p5.md` (load it once, when the Phase 1 hard stop is answered and you start Phase 2, or when you resume at a later phase).
@@ -32,7 +33,7 @@ Sub-skills invoked from a phase (`feature-plan-writer`, `test-case-writer`, `cod
 Before Phase 1, judge the size from the request and a quick look at the repo:
 
 - **Trivial** (one file or a few lines; typo, rename, copy change, config tweak, obvious one-line bug plus its regression test): do NOT run the 5 phases. Say in one line that you are using light mode, make the change, run the project's format/lint/test commands for that file, and report (or hand off to `../bug-investigator/` if diagnosis is needed). No plan file, no phase labels.
-- **Small** (one self-contained behavior, ≤ ~3 files, no schema/API/contract change): light mode with a mini-plan: state in 3–5 bullets what you will change, wait for the user's "ok", implement, then run or add the relevant tests (`test-case-writer`). Use `[Light mode]` as the label. Skip `plan/` files and the final audit.
+- **Small** (one self-contained behavior, ≤ ~3 files, no schema change and no breaking contract change; one additive endpoint in a change of ≤ ~5 files that the plan keeps small does not by itself force Normal, use judgement): light mode with a mini-plan: state in 3–5 bullets what you will change, wait for the user's "ok", implement, then run or add the relevant tests (`test-case-writer`). Use `[Light mode]` as the label. Skip `plan/` files and the final audit.
 - **Normal / Large** (new feature, several modules, new data model or API, greenfield, anything the user calls a project): run all 5 phases below.
 
 Size by counting files, requirements and behaviors in the request and the repo, never by the user's adjective: "a small app" or "a tiny tool" that needs several modules, a data model or a CLI plus storage is still Normal.
@@ -41,7 +42,9 @@ When unsure, ask the user in one line: "Việc này nhỏ, làm nhanh luôn hay 
 
 ## Phase 1 — Discovery & Clarification
 
-Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`: the plan file is created in Phase 2, after the Phase 1 approval. First decide the mode by inspecting the repo:
+**An approved plan already exists** for this request (`init-plan.py --status` says Approved / In progress): announce it, verify in one short check that it still matches the request and the repo, then skip Phases 1-2 (no second plan) and go to the Phase 3 gate.
+
+Otherwise Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`: the plan file is created in Phase 2, after the Phase 1 approval. First decide the mode by inspecting the repo:
 
 - **Greenfield** (empty directory, or only a raw idea such as "I want an English-learning app").
 - **Brownfield** (repo already has code).
@@ -51,7 +54,7 @@ Ask ONE batched message of 4–5 questions covering: platform (web/mobile/deskto
 
 **Architecture choice:** when the stack is known, read `references/architecture-guide.md`. Briefly explain Feature-based vs Clean Architecture (what each is), recommend one for the user's stack with the reason, and let them choose (A/B/C). Skip the lecture if they already named a style. Record it as `Architecture: <style> — <reason>` and `Level: <level>` in the Spec Summary. For brownfield, infer the level from evidence and state it.
 
-**Code-format suggestion:** once the stack is known (or proposed), read `references/formatter-setup.md` and recommend the extensions/config for that stack. Ask whether the user wants you to generate `.editorconfig`, `.vscode/extensions.json` and the formatter config (Prettier/Ruff/etc.) during scaffolding. Do not create them without a yes.
+**Code-format suggestion:** once the stack is known (or proposed), read `references/formatter-setup.md` and recommend the extensions/config for that stack. Ask in the same batch whether the user wants you to generate `.editorconfig`, `.vscode/extensions.json` and the formatter config (Prettier/Ruff/etc.) during scaffolding; skip the question when the stack has no formatter package to add. Do not create them without a yes.
 
 ### Brownfield
 Before asking anything:
@@ -83,7 +86,7 @@ Do NOT create or modify any source file until the user approves the plan ("ok", 
 **Gate:** before the first code change, confirm the latest plan file says `Status: Approved` (or `In progress`); `feature-plan-writer`'s `init-plan.py --require-approved` exits 3 if not. If it is still `Draft`, you skipped the Phase 2 stop: go back and ask. Set `Status: In progress` once coding starts (`init-plan.py --set-status "In progress"`), and `Done` after Phase 5. Optional hard enforcement via a hook: `docs/hard-stop-enforcement.md`.
 
 - Work in small **vertical slices** (one requirement end to end: data → logic → API/UI), in the order set by the approved plan.
-- Stay inside the plan's file list. If you discover a needed change outside it, stop and tell the user; update the plan first. Exception: hygiene files (`.gitignore` entries such as `__pycache__/`, lock files) are allowed without a stop; list them in the phase output.
+- Stay inside the plan's file list. If you discover a needed change outside it, stop and tell the user; update the plan first. Exceptions, allowed without a stop and listed in the phase output: hygiene files (`.gitignore` entries such as `__pycache__/`, lock files) and new files that only split a listed module.
 - Tiny projects (≤ ~4 modules): several slices may be implemented in one pass, but the report must still list each slice's check result separately, and the Resume point is still updated per slice.
 - Baseline first: before changing code, run the project's checks once (format, lint, type-check, tests) and record items that already fail (e.g. an existing `tsc` error). Only NEW failures block a slice; list the baseline failures in the report.
 - Keep each file's existing line endings (CRLF or LF) and edit in place; do not rewrite whole files.
@@ -95,8 +98,8 @@ Do NOT create or modify any source file until the user approves the plan ("ok", 
 
 ## Phase 4 — Testing & Verification
 
-1. Invoke the `test-case-writer` skill, in this order: (a) first write the test-case table (Req | case | class | expected) into the plan's Test plan section and print it; (b) only then create the test files, in a later step, never in the same step as the table; (c) run them. A table printed or written after the first test file exists does not count. If you notice you already wrote test code first, say so in the report instead of back-dating the table.
-2. After the tests ran, build the **traceability table** (a different table from the test-case table): each Rn → implementing `file:line` → test name → pass/fail.
+1. Invoke the `test-case-writer` skill, in this order: (a) first write the test-case table (Req | case | class | expected) into the plan's Test plan section and print it; (b) only then create the test files, after the table is printed (same turn is fine when the table comes first); (c) run them. A table printed or written after the first test file exists does not count. If you notice you already wrote test code first, say so in the report instead of back-dating the table.
+2. After the tests ran, build the **traceability table** (a different table from the test-case table): each Rn → implementing `file:line` → test name (with `file:line` when ≤ ~20 tests, the name alone above that) → pass/fail.
 3. Any requirement without code or without a passing test is reported as a gap and fixed (back to Phase 3 for that slice) or explicitly accepted by the user. A requirement that cannot be unit-tested (keyboard use, phone-width layout, visual states) but was verified by actually running the app (browser or emulation) counts as `manual (ran)` with an evidence line: what you did, what you saw. If it was not run, mark it `not run` with the reason (tooling or environment cannot start the UI); never claim it; it stays a gap. For a browser UI, run the "Frontend check" in `references/frontend-check.md` (keyboard path, visible focus, 360px width without horizontal scroll, console errors, empty/error/loading states).
 4. Never fabricate results. If tests cannot be run, say so and why.
 5. Test depth follows the project `Level` (see `test-case-writer`). If the user chooses to skip tests or the quality scan, do not argue twice: record `Testing: skipped by user` (and/or `Quality scan: skipped by user`) in the plan's progress checklist, and repeat it in the Phase 5 wrap-up as a remaining risk ("chưa chạy test trước khi review/release"). The final report and any commit message must never imply that skipped checks passed.

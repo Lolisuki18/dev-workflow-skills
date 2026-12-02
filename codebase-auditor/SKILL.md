@@ -22,7 +22,7 @@ description: "Audits an existing codebase in strictly read-only mode: surveys st
    - **Scale / Level:** map to `fresh | junior | mid | senior` = coursework/demo, thesis/portfolio, production of moderate complexity, production of high complexity. Use the level declared in `plan/` or README if present, otherwise infer and mark `[Inferred from code — needs confirmation]` for the user to correct. Evidence: tests, CI, deploy config, users, logging, migrations. Calibrate severity to scale (a missing rate limiter is Low for a coursework demo, High for a public API).
 3. **Small scope (read-only skill):** if the target scope (or repo) has ≤ 6 source files (or ≤ ~500 lines), skip the module-selection stop below: audit all of them and go directly to Step 2–3. When no external dependencies or lockfile exist (e.g. stdlib-only projects), mark the dependency audit step in `references/security-and-ops.md` as N/A.
 4. Otherwise propose **3–5 critical modules** to deep-scan (or all modules if fewer than 3 exist), each with one line of why.
-5. **STOP and ask** the user to approve or change the list (and the scale if unsure). Do not deep-scan before the answer. If the user said "scan everything", still confirm the module list in one message.
+5. **STOP and ask** the user to approve or change the list (and the scale if unsure). Do not deep-scan before the answer. If the user already named or approved the modules or areas earlier in the session (for example at another skill's stop), reuse that answer and skip this stop. If the user said "scan everything", still confirm the module list in one message.
 
 ## Step 2 — Deep scan with the matching references
 
@@ -34,9 +34,9 @@ Load ONLY the files that match the detected stack:
 | Frontend / UI / mobile client | `references/frontend.md` |
 | Any stack (secrets, auth, config, deploy, logging, deps) | `references/security-and-ops.md` |
 
-ALWAYS also load `references/architecture-rules.md` (judge against the project's declared or evident style; it holds the style rules, and the per-stack rules live in separate files, so load only the one for the detected stack from the table below) and `references/lessons-learned.md` (the user's own recurring-mistake rules; check each rule against the scoped modules and report hits as normal findings).
+Also load `references/lessons-learned.md` (the user's own recurring-mistake rules; check each rule against the scoped modules and report hits as normal findings; a rule that cannot apply, such as an ownership rule in an app with no per-user data, is "N/A: reason"). Load `references/architecture-rules.md` (style rules: judge against the declared or evident style) only when a per-stack file below applies or the project has a layered/feature structure to judge; read its "Verification status" block only when a per-stack file is loaded.
 
-Per-stack architecture rules (load only the matching file, in addition to `references/architecture-rules.md`):
+Per-stack architecture rules (load only the matching file):
 
 | Detected | Load |
 |----------|------|
@@ -51,7 +51,7 @@ Per-stack architecture rules (load only the matching file, in addition to `refer
 | Android native (Kotlin, Jetpack Compose, Room) | `references/architecture-android.md` |
 | iOS native (Swift, SwiftUI) | `references/architecture-ios.md` |
 
-If the `Next review:` date at the top of `architecture-rules.md` is in the past, say so in the report's "Could not verify" section (framework rules may be stale; judge against the installed version's current docs).
+If you loaded `architecture-rules.md` and its `Next review:` date is in the past, say so in the report's "Could not verify" section (framework rules may be stale; judge against the installed version's current docs).
 
 If a listed stack matches only partly (for example Next.js without Prisma), say "partially applicable: used sections X, skipped Y" instead of forcing the next sentence. If no stack in the per-stack table above matches (for example a plain stdlib CLI), say "no stack-specific rules apply" in the report, do not force-fit a framework rule, and still load `references/backend.md` / `references/frontend.md` / `references/security-and-ops.md` as applicable to the detected surfaces.
 

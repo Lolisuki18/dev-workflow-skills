@@ -190,6 +190,54 @@ class LatestPlanTests(TempRepo):
         self.assertEqual(self.gate().returncode, 0)
 
 
+class SubfolderRootTests(TempRepo):
+    """Project in a sub-folder of a larger git repo: plans must not land in the parent repo."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / "plan").mkdir()
+        (self.root / "plan" / "004-foreign.md").write_text("Status: Done\n", encoding="utf-8")
+        self.proj = self.root / "app"
+        self.proj.mkdir()
+
+    def test_manifest_folder_is_root_not_git_toplevel(self):
+        (self.proj / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+        k = kv(run(INIT, ["Demo"], self.proj).stdout)
+        self.assertEqual(k["plan_file"], "plan/001-demo.md")
+        self.assertTrue((self.proj / "plan" / "001-demo.md").exists())
+        self.assertFalse((self.root / "plan" / "005-demo.md").exists())
+
+    def test_explicit_root_wins_and_cwd_mismatch_warns(self):
+        k = kv(run(INIT, ["Demo", "--root", "."], self.proj).stdout)
+        self.assertEqual(k["plan_file"], "plan/001-demo.md")
+        self.assertTrue((self.proj / "plan" / "001-demo.md").exists())
+        (self.proj / "src").mkdir()
+        warn = kv(run(INIT, ["--check"], self.proj / "src").stdout)
+        self.assertIn("warning", warn)
+        self.assertEqual(warn["existing_plans"], "1")
+
+    def test_find_root_same_in_gate_and_init(self):
+        import importlib.util
+        mods = []
+        for name, path in (("ip", INIT), ("pg", GATE)):
+            spec = importlib.util.spec_from_file_location(name, path)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            mods.append(m)
+        (self.proj / "package.json").write_text("{}", encoding="utf-8")
+        deep = self.proj / "src" / "x"
+        deep.mkdir(parents=True)
+        self.assertEqual(mods[0].find_root(deep), self.proj)
+        self.assertEqual(mods[1].find_root(deep), self.proj)
+
+    def test_gate_honors_plan_root_env(self):
+        run(INIT, ["Demo", "--root", "."], self.proj)  # Draft plan inside the sub-project
+        payload = json.dumps({"tool_input": {"file_path": str(self.proj / "src" / "a.py")},
+                              "cwd": str(self.root)})
+        self.assertEqual(run(GATE, [], self.root, stdin=payload).returncode, 0)
+        self.assertEqual(run(GATE, [], self.root, stdin=payload, env={"PLAN_ROOT": str(self.proj)}).returncode, 2)
+
+
 class PlanGateTests(TempRepo):
     def call(self, rel_path, env=None, raw=None):
         payload = raw if raw is not None else json.dumps({

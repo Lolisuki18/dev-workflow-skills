@@ -7,6 +7,7 @@ outside plan/ and .gitignore are refused with a message telling the agent to get
 
 Reads the hook JSON from stdin. Exit 0 = allow, exit 2 = block (stderr is shown to the agent).
 Fails OPEN on any parse problem so it never bricks a session.
+Project root: nearest plan/ or manifest upward from cwd (else git toplevel); override with `--root DIR` or env PLAN_ROOT.
 Opt-in: see docs/hard-stop-enforcement.md.
 """
 import json
@@ -31,11 +32,21 @@ def plan_key(p: Path) -> tuple[int, int, str]:
     return (0, 0, p.name)
 
 
+MANIFESTS = ("pyproject.toml", "setup.py", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
+             "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "pubspec.yaml",
+             "Package.swift")
+
+
 def find_root(start: Path) -> Path:
+    """Same as find_root in feature-plan-writer/scripts/init-plan.py (tests check both)."""
+    top = None
     for p in [start, *start.parents]:
-        if (p / ".git").exists() or (p / "plan").is_dir():
+        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(p.glob("*.csproj")):
             return p
-    return start
+        if (p / ".git").exists():
+            top = p
+            break
+    return top or start
 
 
 def main() -> int:
@@ -49,7 +60,8 @@ def main() -> int:
         target = Path(file_path)
         if not target.is_absolute():
             target = (cwd / target).resolve()
-        root = find_root(cwd)
+        explicit = os.environ.get("PLAN_ROOT") or (sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv[1:-1] else "")
+        root = Path(explicit).resolve() if explicit else find_root(cwd)
         plan_dir = root / "plan"
         plans = sorted(plan_dir.glob("*.md"), key=plan_key) if plan_dir.is_dir() else []
         if not plans:

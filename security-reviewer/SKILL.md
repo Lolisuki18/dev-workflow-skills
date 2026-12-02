@@ -27,7 +27,7 @@ Begin EVERY response with a step label: `[Sec 1/4: Surface]` · `[Sec 2/4: Deep 
 1. Identify the stack and entry points: HTTP routes, GraphQL, message consumers, cron jobs, CLI, file uploads, webhooks.
 2. Map trust boundaries: who calls what (anonymous, user, admin, service), where untrusted data enters and where it reaches a sink (DB, shell, file system, HTML, outbound request).
 3. **Small scope** (about 5 or fewer source files, or a local tool): skip the priority-area wait, check everything, and use the compact report in Step 4. If there are 0 findings, say so and list what was checked.
-4. **Larger scope:** agree on 3-5 priority areas with the user in one short list (auth, payments, uploads, admin), unless they named them. **Hard stop:** wait for explicit approval before Step 2 when more than about 5 source files are in scope.
+4. **Larger scope:** agree on 3-5 priority areas with the user in one short list (auth, payments, uploads, admin), unless they named them. **Hard stop:** wait for explicit approval before Step 2 when more than about 5 source files are in scope. If the user already approved the scope or areas earlier in the session (for example for `codebase-auditor`), reuse it and do not ask again.
 
 ## Step 2 — Deep check
 

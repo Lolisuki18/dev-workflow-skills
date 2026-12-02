@@ -15,7 +15,7 @@ Produce a plan that is consistent with every earlier plan, concrete enough to co
 - Anti-hallucination: cite `file:line` for every statement about existing code. Do not name libraries, tables or endpoints that do not exist unless marked **NEW**. Mark unknowns as `[Needs input: ...]` / `[Inferred from code — needs confirmation]`, never guess.
 - Agent-agnostic: "inspect the repo", "list the files" — use whatever tools your environment has.
 - Mechanical steps (numbering, file creation, `.gitignore`) are done by `scripts/init-plan.py`, not by memory. Run it; do not hand-edit numbering.
-- **Running the script:** `scripts/init-plan.py` lives in THIS skill's folder (the folder containing this SKILL.md), not in the user's project. Run it with the working directory set to the USER'S PROJECT root (or pass `--root "<project-root>"`), passing the script by its full path: `python "<this-skill-folder>/scripts/init-plan.py" ...` (use `python3` or `py` if `python` is missing). Wrong working directory without `--root` = plans written in the wrong repo. Always quote the script path (it may contain spaces): bash `python "/path with spaces/scripts/init-plan.py" --check`; PowerShell `python "C:\path with spaces\scripts\init-plan.py" --check` (quoting the path as an ARGUMENT of `python` is enough; only a path used as the command itself needs the `&` call operator, e.g. `& "C:\path\run.exe"`).
+- **Running the script:** `scripts/init-plan.py` lives in THIS skill's folder (the folder containing this SKILL.md), not in the user's project. Pass the script by its full path: `python "<this-skill-folder>/scripts/init-plan.py" ...` (use `python3` or `py` if `python` is missing). **Project root:** if the project is a subfolder of a larger git repository (git toplevel differs from the project folder), the project root is the folder the user named, else the folder containing the project's manifest. Pass it explicitly (e.g. `--root .`), keep `plan/` and artifacts under it, and scope git log/diff to that path. Without `--root` the script uses the nearest `plan/` or manifest upward, then the git toplevel, and prints `warning=` when that is not the cwd; a wrong root writes plans into the wrong repo. Always quote the script path (it may contain spaces): bash `python "/path with spaces/scripts/init-plan.py" --check`; PowerShell `python "C:\path with spaces\scripts\init-plan.py" --check` (quoting the path as an ARGUMENT of `python` is enough; only a path used as the command itself needs the `&` call operator, e.g. `& "C:\path\run.exe"`).
 
 ## Step 1 — Audit old plans (MANDATORY)
 
@@ -40,7 +40,7 @@ Produce a plan that is consistent with every earlier plan, concrete enough to co
    - never overwrites an existing file;
    - ensures `plan/` is in the repo-root `.gitignore` (this call, not `--check`, edits it; creates the file if absent, never duplicates the line, keeps other entries);
    - prints `plan_file=...` and `gitignore=added|already|created`.
-2. The script already wrote the template (number, title and date filled in) into the plan file, so open that file and fill it in place; you need not read `references/plan-template.md` separately unless you want the section guidance. Fill every section; write "None" where one does not apply. Place files and state the architecture per `references/architecture-conventions.md`. Fill the header `Level:` and `Architecture:` from the Spec Summary (ask if missing) and scale task granularity to the level: `fresh` small tasks (≤ ~4 h), `junior` ≤ ~1 day, `mid`/`senior` feature-level slices.
+2. The script already wrote the template (number, title and date filled in) into the plan file, so open that file and fill it in place; you need not read `references/plan-template.md` separately unless you want the section guidance. Fill every section; write "None" where one does not apply. Place files and state the architecture per `references/architecture-conventions.md`. Fill the header `Level:` and `Architecture:` from the Spec Summary; standalone, take them from the brief, or when the brief gives enough, state the assumption (e.g. `mid`, Feature-based) instead of asking, and ask only when the wording hints otherwise and scale task granularity to the level: `fresh` small tasks (≤ ~4 h), `junior` ≤ ~1 day, `mid`/`senior` feature-level slices.
 3. Requirement ids live only in the git-ignored plan: when docs need them, copy the requirement text into the doc instead of citing the plan path.
 4. Quality bar: every R is verifiable by a test; every file in section 3 maps to an R; every R appears in the test plan and in a slice; sections 3 and 4 cite real `file:line` for existing code and mark NEW items.
 
@@ -48,7 +48,7 @@ Produce a plan that is consistent with every earlier plan, concrete enough to co
 
 ## Step 3 — Tell the user
 
-Use the script's `gitignore=` result to choose the wording, in the user's language. `--check` never edits `.gitignore`; the plan-creation call does, so its `gitignore=` result is the one to report.
+Use the script's `gitignore=` result to choose the wording, in the user's language (the quoted messages are Vietnamese examples: translate them). `--check` never edits `.gitignore`; the plan-creation call does, so its `gitignore=` result is the one to report.
 
 - `added` / `created`:
 > Đã lưu plan tại `plan/<file>.md` và đưa `plan/` vào `.gitignore` để không đẩy lên GitHub. Nếu bạn muốn chia sẻ hoặc lưu lịch sử plan trên GitHub, chỉ cần xóa dòng `plan/` khỏi `.gitignore`.
@@ -63,4 +63,4 @@ Summarize in ≤10 lines: requirement list, files touched count, main risks, any
 
 ## Updating plans during implementation
 
-If implementation reveals a needed change, edit the plan first (add a dated line under "Open questions / Risks"), tell the user what changed, and keep the progress checklist current so later sessions inherit accurate context. For a change to the same feature, update its file; for a new feature, run the script again.
+If implementation reveals a needed change, edit the plan first (add a dated line under "Open questions / Risks"), tell the user what changed, and keep the progress checklist current so later sessions inherit accurate context. The file list (section 3) may be refined while implementing: a new file that only splits a listed module needs just a line in the Resume point. For a change to the same feature, update its file; for a new feature, run the script again.

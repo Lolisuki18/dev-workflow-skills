@@ -2,7 +2,7 @@
 
 Use in Step 2 so section 3 "Files to create / modify" places files correctly. Rules:
 1. Follow the architecture already declared in `plan/` or visible in the repo (cite `file:line` / folder). Do NOT introduce a second style.
-2. Greenfield: use the style chosen in Phase 1 (Spec Summary `Architecture:`). If none was chosen, ask the user before planning: Feature-based (group by feature, fast, good for MVP) or Clean (layers with inward dependencies, good for complex long-lived systems).
+2. Greenfield: use the style chosen in Phase 1 (Spec Summary `Architecture:`). If none was chosen, ask before planning only when the brief does not settle it (else state the assumption): Feature-based (group by feature, fast, good for MVP) or Clean (layers with inward dependencies, good for complex long-lived systems).
 3. Record the style in plan section 2: `Architecture: <style> — <reason>`.
 4. Mirror existing naming; the layouts below are defaults for empty projects only.
 

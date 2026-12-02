@@ -5,7 +5,7 @@ Usage:
   python init-plan.py "Feature name"            # create plan file (+ .gitignore entry)
   python init-plan.py "Feature name" --date     # force YYYY-MM-DD-name.md naming
   python init-plan.py --check                   # read-only: list plans, next number, .gitignore state
-  python init-plan.py "Name" --root <dir>       # repo root (default: nearest .git upward, else cwd)
+  python init-plan.py "Name" --root <dir>       # project root (default: nearest plan/ or manifest upward, else git toplevel, else cwd)
   python init-plan.py --status                  # print latest plan's Status
   python init-plan.py --approve                 # set latest plan Status: Approved (after the user said ok)
   python init-plan.py --set-status "In progress"  # Draft | Approved | In progress | Done
@@ -34,11 +34,22 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-.+\.md$")
 TEMPLATE = Path(__file__).resolve().parent.parent / "references" / "plan-template.md"
 
 
+MANIFESTS = ("pyproject.toml", "setup.py", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
+             "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "pubspec.yaml",
+             "Package.swift")
+
+
 def find_root(start: Path) -> Path:
+    """Nearest folder upward with a plan/ folder or a project manifest, never past the git toplevel;
+    else the git toplevel; else start. Keep identical to find_root in scripts/plan-gate.py."""
+    top = None
     for p in [start, *start.parents]:
-        if (p / ".git").exists():
+        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(p.glob("*.csproj")):
             return p
-    return start
+        if (p / ".git").exists():
+            top = p
+            break
+    return top or start
 
 
 def slugify(text: str) -> str:
@@ -204,6 +215,8 @@ def main() -> int:
     scheme = "date" if use_date else "number"
 
     print(f"root={root}")
+    if not args.root and root != Path.cwd().resolve():
+        print("warning=root differs from cwd; if the project is the current folder, pass --root .")
     print(f"existing_plans={len(names)}")
     for n in names:
         print(f"existing={n}")

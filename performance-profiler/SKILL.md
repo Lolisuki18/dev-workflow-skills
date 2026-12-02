@@ -36,7 +36,8 @@ Begin EVERY response with a step label: `[Perf 1/5: Target]` · `[Perf 2/5: Base
 ## Step 3 — Hotspot
 
 1. Profile (CPU, allocation, query log, network waterfall, `EXPLAIN ANALYZE`). Report where the time or memory goes as a ranked list with `file:line` or the query text.
-2. State 2-3 hypotheses with the evidence for and against each, ranked, and the quickest experiment that would falsify the top one. Check for the usual causes: N+1 queries, missing index, work inside loops, repeated parsing, unbounded memory, synchronous I/O, oversized payloads, no caching where data is stable.
+2. A hotspot that is large in share but tiny in absolute cost (a gain smaller than the run-to-run spread, or a path run rarely at small scale) is reported, not optimized: say "no change worth making", list it under Next candidates, and stop with that one stop.
+3. State 2-3 hypotheses with the evidence for and against each, ranked, and the quickest experiment that would falsify the top one. Check for the usual causes: N+1 queries, missing index, work inside loops, repeated parsing, unbounded memory, synchronous I/O, oversized payloads, no caching where data is stable.
 
 ### HARD STOP
 Present baseline, hotspot, the proposed change, its risk and the expected effect (labelled as an expectation). Wait for the user's "ok". With one metric and a one-change fix, this is the only stop: state the target, plan and change together, wait for approval, then execute.

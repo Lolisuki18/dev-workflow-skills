@@ -18,7 +18,7 @@ Begin EVERY response with a step label: `[Refactor 1/5: Scope]` · `[Refactor 2/
 - Reply in the user's language; keep identifiers in English.
 - Behavior is frozen. A refactor never mixes with a feature or bug fix. If you find a bug on the way, list it and leave it, unless the user agrees to a separate step.
 - Every claim about code cites `file:line`. Never report a check as passing unless you ran it.
-- Work on a branch or a clean working tree when executing edits (Step 4). Read-only planning (Steps 1–3) may proceed on a dirty working tree, but if `git status` is dirty before Step 4, ask the user to commit or stash first.
+- Work on a branch or a clean working tree when executing edits (Step 4). Read-only planning (Steps 1–3) may proceed on a dirty working tree, but if `git status` is dirty before Step 4, ask the user to commit or stash first. If the user forbids commits and stashes, snapshot the files you will touch (copy or patch, outside the repo) and proceed; the snapshot is the revert path instead of a commit per step.
 - Agent-agnostic: "run the tests", "search the code" mean whatever tools you have.
 
 ## Step 1 — Scope
@@ -42,10 +42,10 @@ Show the baseline, the new tests and the gaps. Wait for "ok" before planning the
 
 Write the plan as numbered steps, each small enough to review alone and each leaving the build green. Use `references/refactor-catalog.md` to pick the move (extract, inline, move, rename, introduce seam, replace conditional, break dependency).
 
-For each step: what moves, files touched, the check that proves it (command), and how to revert (one commit per step). Order steps so risky ones come after the safety net is wider.
+For each step: what moves, files touched, the check that proves it (command), and how to revert (one commit per step, or the snapshot when commits are forbidden). Order steps so risky ones come after the safety net is wider.
 
 ### HARD STOP
-Small scope (≤ ~5 files touched): merge this stop with the Step 2 stop into ONE: show baseline, tests and plan together, wait for approval, then execute.
+Small scope (≤ ~5 files touched), or any plan whose target and goal the user already approved (for example from an audit): merge this stop with the Step 2 stop into ONE: show baseline, tests and plan together, wait for approval, then execute.
 
 Otherwise present the plan and wait for approval. If the plan has more than about 8 steps, propose splitting it into separate PRs.
 

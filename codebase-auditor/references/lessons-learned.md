@@ -1,6 +1,6 @@
 # Lessons Learned (recurring mistakes → rules)
 
-Personal "second brain": mistakes that keep showing up in this user's code. Check EVERY item below during the deep scan, in addition to the stack checklists. Each rule is one line, concrete and checkable.
+Personal "second brain": mistakes that keep showing up in this user's code. Check EVERY item below during the deep scan (a rule that cannot apply: one line `N/A: <reason>`), in addition to the stack checklists. Each rule is one line, concrete and checkable.
 
 Format: `- [area] Rule — what to grep/inspect for. (added YYYY-MM-DD, from <project or audit>)`
 

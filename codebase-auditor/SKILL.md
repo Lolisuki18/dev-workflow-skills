@@ -20,11 +20,13 @@ description: "Audits an existing codebase in strictly read-only mode: surveys st
 2. Classify:
    - **Stack type:** Frontend / Backend / Full-stack (and framework, language, DB).
    - **Scale / Level:** map to `fresh | junior | mid | senior` = coursework/demo, thesis/portfolio, production of moderate complexity, production of high complexity. Use the level declared in `plan/` or README if present, otherwise infer and mark `[Inferred from code — needs confirmation]` for the user to correct. Evidence: tests, CI, deploy config, users, logging, migrations. Calibrate severity to scale (a missing rate limiter is Low for a coursework demo, High for a public API).
-3. **Small scope (read-only skill):** if the target scope (or repo) has ≤ 6 source files and ≤ ~500 lines, skip the module-selection stop below: audit all of them and go directly to Step 2–3. When no external dependencies or lockfile exist (e.g. stdlib-only projects), mark the dependency audit step in `references/security-and-ops.md` as N/A.
+3. **Small scope (read-only skill):** if the target scope (or repo) has about 5 or fewer source files or ~500 lines or fewer, skip the module-selection stop below: audit all of them and go directly to Step 2–3. When no external dependencies or lockfile exist (e.g. stdlib-only projects), mark the dependency audit step in `references/security-and-ops.md` as N/A.
 4. Otherwise propose **3–5 critical modules** to deep-scan (or all modules if fewer than 3 exist), each with one line of why.
 5. **STOP and ask** the user to approve or change the list (and the scale if unsure). Do not deep-scan before the answer. If the user already named or approved the modules or areas earlier in the session (for example at another skill's stop), reuse that answer and skip this stop. If the user said "scan everything", still confirm the module list in one message.
 
 ## Step 2 — Deep scan with the matching references
+
+If the app hard-codes its port or data dir, run a temp copy of it, never the source tree.
 
 Load ONLY the files that match the detected stack:
 
@@ -34,7 +36,7 @@ Load ONLY the files that match the detected stack:
 | Frontend / UI / mobile client | `references/frontend.md` |
 | Any stack (secrets, auth, config, deploy, logging, deps) | `references/security-and-ops.md` |
 
-Also load `references/lessons-learned.md` (the user's own recurring-mistake rules; check each rule against the scoped modules and report hits as normal findings; a rule that cannot apply, such as an ownership rule in an app with no per-user data, is "N/A: reason"). Load `references/architecture-rules.md` (style rules: judge against the declared or evident style) only when a per-stack file below applies or the project has a layered/feature structure to judge; read its "Verification status" block only when a per-stack file is loaded.
+Also load `references/lessons-learned.md` (the user's own recurring-mistake rules; check each rule against the scoped modules and report hits as normal findings; a rule that cannot apply, such as an ownership rule in an app with no per-user data, is one line `N/A: <reason>` per rule, no boilerplate). Load `references/architecture-rules.md` (style rules: judge against the declared or evident style) only when a per-stack file below applies or the project has a layered/feature structure to judge; read its "Verification status" block only when a per-stack file is loaded.
 
 Per-stack architecture rules (load only the matching file):
 
@@ -101,7 +103,7 @@ Commands run: <list with real results, or "none">
 Do not edit `references/lessons-learned.md` yourself; ask the user, and append only after a yes.
 
 Rules for the report:
-- Always include 2–3 genuine highlights; do not invent praise.
+- Include 2–3 genuine highlights if any; do not invent praise.
 - Group duplicate occurrences into one row listing several `file:line`.
 - Keep it proportionate to scale; no padding with generic advice.
 - End with: "Audit is read-only; no files were changed. To fix items, I can plan them with feature-plan-writer / dev-lifecycle." Offer, do not start. Where it fits, also name the specialist: `refactor-planner` for tech-debt findings, `security-reviewer` for a deeper security pass, `performance-profiler` for measured slowness.

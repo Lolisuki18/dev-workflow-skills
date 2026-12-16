@@ -20,7 +20,7 @@ Begin EVERY response with a step label: `[CI 1/4: Detect]` · `[CI 2/4: Design]`
 - Commands in the pipeline must exist in the repo (`package.json` scripts, `Makefile`, build files). Never invent a script, flag, image tag or action version: check the repo and the official docs, and cite what you used.
 - **Secrets:** never write a real secret, token or password into any file. Use the CI provider's secret store and document the names. Add `.env` to ignore files and provide `.env.example`.
 - Never trigger a real deploy, push an image or create cloud resources. Writing files and local checks only, unless the user explicitly asks for more.
-- Pin versions of actions and base images; prefer the minimal image that works. If versions cannot be verified from docs (offline): pin to a major version tag already used elsewhere in the repo, or write `[Needs input: confirm latest major of <action>]`. Never invent a version.
+- Pin versions of actions and base images; prefer the minimal image that works. If versions cannot be verified from docs (offline): pin the major already used in the repo, otherwise use a current major and add a one-line comment `# verify version`; still write a runnable file. Never invent a version.
 
 ## Step 1 — Detect
 

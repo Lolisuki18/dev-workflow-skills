@@ -26,6 +26,12 @@
 
 Language/toolchain upgrades: Go (`go` directive in `go.mod`, `go mod tidy`), Rust (edition and `rust-version`; `cargo fix --edition` exists for edition moves), Android (Gradle, Android Gradle Plugin and Kotlin versions must be compatible; check `targetSdk` behavior changes), iOS (Xcode and Swift language mode). Read the official upgrade notes for each.
 
+## File store (JSON / SQLite file)
+
+- Version marker inside the file (`schemaVersion` or `PRAGMA user_version`); the migrator reads it and runs only newer steps.
+- Backup copy before any write; write to a temp file then atomic rename; support `--dry-run`; ship up and down.
+- Expand-migrate-contract applies to code too: first release reads old and new shapes, then the data moves, then the contract step (drop old fields) runs only behind an explicit flag.
+
 ## Backfills
 
 - Batch by primary key range; commit per batch; sleep or throttle if the DB is shared.

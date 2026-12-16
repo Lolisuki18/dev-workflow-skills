@@ -18,13 +18,14 @@ Begin EVERY response with a step label: `[Perf 1/5: Target]` · `[Perf 2/5: Base
 - Reply in the user's language; keep identifiers in English.
 - Every performance claim is a number you measured, with the command, the input size and the environment. No "should be faster", no numbers from memory or from another machine.
 - Profile and measure only on a local or dedicated test environment the user names. Never run load or profilers against production or shared systems. Ask before installing a profiler.
+- If the app hard-codes its port or data dir, measure a temp copy, never the source tree.
 - Behavior must not change: the existing tests pass before and after; add a test when you change a code path that has none.
 - One change at a time, so each gain is attributable. Never trade correctness, security or readability for a gain the user did not ask for.
 - Agent-agnostic: "run the benchmark", "run the profiler" mean whatever tools the environment has.
 
 ## Step 1 — Target
 
-1. Get the symptom in numbers if possible: what is slow (endpoint, query, function, page, build), how slow, how slow it should be, and for what input size. If the user has no target or input size, propose an explicit benchmark fixture size labelled as a proposal for Step 2 while marking production scale `[Needs input: ...]`. Never claim a proposed size is a production target. For a tiny repo (≤ 6 source files and ≤ ~500 lines) with no stated symptom, say "no profile target; nothing to do" instead of proposing one.
+1. Get the symptom in numbers if possible: what is slow (endpoint, query, function, page, build), how slow, how slow it should be, and for what input size. If the user has no target or input size, propose an explicit benchmark fixture size labelled as a proposal for Step 2 while marking production scale `[Needs input: ...]`. Never claim a proposed size is a production target. For a small repo at the start (about 5 or fewer source files or ~500 lines, counted once now, not re-counted after changes) with no stated symptom, say "no profile target; nothing to do" instead of proposing one.
 2. Identify the stack and the profiling tools already present or standard for it. Load `references/profiling-playbook.md` for tools by stack.
 
 ## Step 2 — Baseline

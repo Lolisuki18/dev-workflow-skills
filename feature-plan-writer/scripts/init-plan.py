@@ -5,7 +5,7 @@ Usage:
   python init-plan.py "Feature name"            # create plan file (+ .gitignore entry)
   python init-plan.py "Feature name" --date     # force YYYY-MM-DD-name.md naming
   python init-plan.py --check                   # read-only: list plans, next number, .gitignore state
-  python init-plan.py "Name" --root <dir>       # project root (default: nearest plan/ or manifest upward, else git toplevel, else cwd)
+  python init-plan.py "Name" --root <dir>       # project root (default: env PLAN_ROOT, else nearest plan/ or manifest upward, else git toplevel, else cwd)
   python init-plan.py --status                  # print latest plan's Status
   python init-plan.py --approve                 # set latest plan Status: Approved (after the user said ok)
   python init-plan.py --set-status "In progress"  # Draft | Approved | In progress | Done
@@ -22,6 +22,7 @@ Stdlib only. Never overwrites an existing plan. Prints key=value lines:
 Exit codes: 0 ok, 1 error.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -34,9 +35,11 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-.+\.md$")
 TEMPLATE = Path(__file__).resolve().parent.parent / "references" / "plan-template.md"
 
 
-MANIFESTS = ("pyproject.toml", "setup.py", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
+MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
              "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "pubspec.yaml",
-             "Package.swift")
+             "Package.swift", "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml",
+             "compose.yaml", ".env.example", "Makefile")
+MANIFEST_GLOBS = ("*.csproj", "*.sln")
 
 
 def find_root(start: Path) -> Path:
@@ -44,7 +47,7 @@ def find_root(start: Path) -> Path:
     else the git toplevel; else start. Keep identical to find_root in scripts/plan-gate.py."""
     top = None
     for p in [start, *start.parents]:
-        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(p.glob("*.csproj")):
+        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(any(p.glob(g)) for g in MANIFEST_GLOBS):
             return p
         if (p / ".git").exists():
             top = p
@@ -175,7 +178,8 @@ def main() -> int:
                     help="off: create plan/.no-gate so the optional plan-gate hook stops blocking; on: remove it")
     args = ap.parse_args()
 
-    root = Path(args.root).resolve() if args.root else find_root(Path.cwd())
+    explicit = args.root or os.environ.get("PLAN_ROOT")
+    root = Path(explicit).resolve() if explicit else find_root(Path.cwd())
     plan_dir = root / "plan"
 
     if args.gate:
@@ -215,7 +219,7 @@ def main() -> int:
     scheme = "date" if use_date else "number"
 
     print(f"root={root}")
-    if not args.root and root != Path.cwd().resolve():
+    if not explicit and root != Path.cwd().resolve():
         print("warning=root differs from cwd; if the project is the current folder, pass --root .")
     print(f"existing_plans={len(names)}")
     for n in names:

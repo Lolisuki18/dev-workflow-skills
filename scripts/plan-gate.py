@@ -32,16 +32,18 @@ def plan_key(p: Path) -> tuple[int, int, str]:
     return (0, 0, p.name)
 
 
-MANIFESTS = ("pyproject.toml", "setup.py", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
+MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
              "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "pubspec.yaml",
-             "Package.swift")
+             "Package.swift", "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml",
+             "compose.yaml", ".env.example", "Makefile")
+MANIFEST_GLOBS = ("*.csproj", "*.sln")
 
 
 def find_root(start: Path) -> Path:
     """Same as find_root in feature-plan-writer/scripts/init-plan.py (tests check both)."""
     top = None
     for p in [start, *start.parents]:
-        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(p.glob("*.csproj")):
+        if (p / "plan").is_dir() or any((p / m).exists() for m in MANIFESTS) or any(any(p.glob(g)) for g in MANIFEST_GLOBS):
             return p
         if (p / ".git").exists():
             top = p
@@ -62,6 +64,8 @@ def main() -> int:
             target = (cwd / target).resolve()
         explicit = os.environ.get("PLAN_ROOT") or (sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv[1:-1] else "")
         root = Path(explicit).resolve() if explicit else find_root(cwd)
+        if root != cwd and not explicit:
+            print("warning=root differs from cwd; if the project is the current folder, pass --root .", file=sys.stderr)
         plan_dir = root / "plan"
         plans = sorted(plan_dir.glob("*.md"), key=plan_key) if plan_dir.is_dir() else []
         if not plans:

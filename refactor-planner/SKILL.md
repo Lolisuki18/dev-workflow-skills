@@ -42,10 +42,10 @@ Show the baseline, the new tests and the gaps. Wait for "ok" before planning the
 
 Write the plan as numbered steps, each small enough to review alone and each leaving the build green. Use `references/refactor-catalog.md` to pick the move (extract, inline, move, rename, introduce seam, replace conditional, break dependency).
 
-For each step: what moves, files touched, the check that proves it (command), and how to revert (one commit per step, or the snapshot when commits are forbidden). Order steps so risky ones come after the safety net is wider.
+Every step line ends with `Files: ... | Check: <command> | Revert: ...` (one commit per step, or the snapshot path when commits are forbidden); a step without all three is not done planning. Order steps so risky ones come after the safety net is wider.
 
 ### HARD STOP
-Small scope (≤ ~5 files touched), or any plan whose target and goal the user already approved (for example from an audit): merge this stop with the Step 2 stop into ONE: show baseline, tests and plan together, wait for approval, then execute.
+Small scope (≤ ~5 files touched), or any plan whose target and goal the user already approved (for example from an audit): merge this stop with the Step 2 stop into ONE only when the baseline is green and no test gaps were found: show baseline, tests and plan together, wait for approval, then execute. If you wrote new tests or found gaps, the Step 2 stop stays separate, whatever the size.
 
 Otherwise present the plan and wait for approval. If the plan has more than about 8 steps, propose splitting it into separate PRs.
 

@@ -237,6 +237,25 @@ class SubfolderRootTests(TempRepo):
         self.assertEqual(run(GATE, [], self.root, stdin=payload).returncode, 0)
         self.assertEqual(run(GATE, [], self.root, stdin=payload, env={"PLAN_ROOT": str(self.proj)}).returncode, 2)
 
+    def test_dockerfile_only_subfolder_is_root(self):
+        (self.proj / "Dockerfile").write_text("FROM python:3\n", encoding="utf-8")
+        (self.proj / "src").mkdir()
+        k = kv(run(INIT, ["Demo"], self.proj / "src").stdout)
+        self.assertEqual(k["plan_file"], "plan/001-demo.md")
+        self.assertTrue((self.proj / "plan" / "001-demo.md").exists())
+
+    def test_init_honors_plan_root_env(self):
+        k = kv(run(INIT, ["Demo"], self.root, env={"PLAN_ROOT": str(self.proj)}).stdout)
+        self.assertEqual(k["plan_file"], "plan/001-demo.md")
+        self.assertTrue((self.proj / "plan" / "001-demo.md").exists())
+
+    def test_gate_warns_when_root_differs_from_cwd(self):
+        (self.proj / "Dockerfile").write_text("FROM python:3\n", encoding="utf-8")
+        (self.proj / "src").mkdir()
+        payload = json.dumps({"tool_input": {"file_path": str(self.proj / "src" / "a.py")},
+                              "cwd": str(self.proj / "src")})
+        self.assertIn("warning=root differs from cwd", run(GATE, [], self.proj / "src", stdin=payload).stderr)
+
 
 class PlanGateTests(TempRepo):
     def call(self, rel_path, env=None, raw=None):

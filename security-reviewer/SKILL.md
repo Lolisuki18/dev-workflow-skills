@@ -15,7 +15,7 @@ Begin EVERY response with a step label: `[Sec 1/4: Surface]` · `[Sec 2/4: Deep 
 
 ## Ground rules
 
-- Strictly **read-only**. Never edit code, never run exploits against real or production systems, never send requests to third-party hosts. Local tests and read-only commands are allowed.
+- Strictly **read-only**. Never edit code, never run exploits against real or production systems, never send requests to third-party hosts. Local tests and read-only commands are allowed; if the app hard-codes its port or data dir, run a temp copy, never the source tree.
 - Every finding cites `file:line` and a concrete scenario (who, what input, what they gain). No scenario means no finding; downgrade it to a note.
 - Say what you could not see (infra, WAF, gateway rules, runtime config). Do not assume a control exists or is missing without evidence.
 - Take line numbers from tool output (`grep -n` / viewer) in the same turn; re-check them after any edit.
@@ -36,7 +36,7 @@ Load `references/security-checklist.md` and apply the parts that match the stack
 - **Authentication:** password storage, login throttling, token lifetime, reset flow, session fixation.
 - **Authorization:** every route checks permission on the server; object-level checks (user A reading user B's data); role checks not only in the UI.
 - **Input to sinks:** SQL/NoSQL injection, command injection, template injection, XSS, SSRF, path traversal, unsafe deserialization, open redirect.
-- **Secrets and config:** keys in code, `.env` committed, debug mode, permissive CORS, verbose errors, default credentials.
+- **Secrets and config:** keys in code, non-constant-time comparison of any static secret or admin key (not only webhooks), `.env` committed, debug mode, permissive CORS, verbose errors, default credentials.
 - **Data exposure:** over-broad API responses, PII in logs, missing encryption in transit or at rest where the data is sensitive.
 - **Dependencies:** known-vulnerable or abandoned packages from the lockfile; report only what you can name (package, version, advisory) after checking.
 
@@ -58,10 +58,10 @@ Not checked: <infra, third-party services, runtime config>
 Positive controls seen: <short list, so the user knows what to keep>
 ```
 
-Compact report (small scope): the same header, and the table `Severity | Where | Scenario | Fix | Evidence` (evidence = traced / ran / assumed); drop the `ID` and `Issue` columns when the scenario already says it.
+Compact report (small scope): the same header, and the table `ID | Severity | Where | Scenario | Fix | Evidence` (evidence = traced / ran / assumed); keep `ID` (S1, S2...) so fixes can cite findings; drop only `Issue` when the scenario already says it.
 
 Severity: **Critical** = remote, unauthenticated or easy exploit with data loss or takeover; **High** = needs a normal user account or a common precondition; **Medium** = needs unusual conditions; **Low** = hardening. Order findings by severity.
 
 ## After the report
 
-Offer, do not do: fixes through `bug-investigator` (one finding at a time, with a regression test) or `dev-lifecycle`. Suggest a lessons-learned rule only for habits that repeat, and add it only after the user agrees.
+Offer, do not do: fixes through `bug-investigator` (one finding at a time, with a regression test) or `dev-lifecycle`. When the user asks to fix several findings, ask: one at a time (default) or a batch with all regression tests written first. Suggest a lessons-learned rule only for habits that repeat, and add it only after the user agrees.

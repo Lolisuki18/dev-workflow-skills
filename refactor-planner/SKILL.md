@@ -25,7 +25,7 @@ Begin EVERY response with a step label: `[Refactor 1/5: Scope]` · `[Refactor 2/
 
 1. Get the target (files, module, function) and the goal in one sentence: readability, duplication, testability, a smaller class, a dependency direction. If the user pasted an audit report, take the findings from it.
 2. Read the target and its callers. List the public surface that must not change (exports, routes, DB columns, CLI flags, event names).
-3. **Small scope:** for a tiny repo (≤ ~5 files) with no stated goal, say "no refactor target; nothing to do" instead of proposing one.
+3. **Small repo** (about 5 or fewer source files or ~500 lines, counted at the start) with no stated goal, say "no refactor target; nothing to do" instead of proposing one.
 4. Estimate size and risk: lines touched, callers, test coverage today. Write "out of scope" items explicitly.
 
 ## Step 2 — Safety net
@@ -45,7 +45,7 @@ Write the plan as numbered steps, each small enough to review alone and each lea
 Every step line ends with `Files: ... | Check: <command> | Revert: ...` (one commit per step, or the snapshot path when commits are forbidden); a step without all three is not done planning. Order steps so risky ones come after the safety net is wider.
 
 ### HARD STOP
-Small scope (≤ ~5 files touched), or any plan whose target and goal the user already approved (for example from an audit): merge this stop with the Step 2 stop into ONE only when the baseline is green and no test gaps were found: show baseline, tests and plan together, wait for approval, then execute. If you wrote new tests or found gaps, the Step 2 stop stays separate, whatever the size.
+Merge this stop with the Step 2 stop into ONE (baseline, tests and plan together, then execute) only when the baseline is green, no gaps or new tests exist, and either about 5 or fewer files are touched or the user already approved target and goal (for example from an audit); otherwise the stops stay separate.
 
 Otherwise present the plan and wait for approval. If the plan has more than about 8 steps, propose splitting it into separate PRs.
 
@@ -54,7 +54,7 @@ Otherwise present the plan and wait for approval. If the plan has more than abou
 - One step at a time: change, run the checks, report the real result, then commit-ready state before the next step.
 - No drive-by changes: no formatting churn, renames or dependency upgrades outside the step.
 - If a check fails: revert the step to green, find out why, and adjust the plan. After 3 distinct failed attempts on one step, STOP and ask the user.
-- Never edit, delete or weaken a characterization test to make a step pass. If a test must change, the step changed behavior: stop and say so.
+- During this refactor never edit, delete or weaken a characterization test to make a step pass. If a test must change, the step changed behavior: stop and say so.
 
 ## Step 5 — Report
 

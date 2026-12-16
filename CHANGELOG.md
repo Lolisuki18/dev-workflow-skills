@@ -5,6 +5,7 @@ Format: newest first. Skills are prompts, so "breaking" means a change in behavi
 ## [Unreleased]
 
 ### Changed
+- Friction fixes from a legacy Node run: `test-case-writer` gets characterization tests (`[quirk]`, change-after-approved-fix protocol) and a "run on a copy" recipe; auditor, bug-investigator, security-reviewer, profiler run a copy of apps with hard-coded port or data dir; `migration-writer` file-store pattern; one small-scope definition (about 5 files or ~500 lines) in explainer, profiler, refactor-planner, auditor; lessons-learned rules allow one-line `N/A: <reason>`; `security-reviewer` keeps `ID` in the compact report, covers any static secret comparison and asks one-at-a-time vs batch fixes; `ci-cd-setup` action versions: repo major, else current major with `# verify version`.
 - `refactor-planner`: every step line ends with Files / Check / Revert; the two stops merge only when the baseline is green and no gaps or new tests exist (found by a Haiku eval run).
 - Round-2 fixes: project markers (Dockerfile, compose, `.env.example`, Makefile, `setup.cfg`, `*.sln`) in the shared root rule of `init-plan.py` / `plan-gate.py`; `init-plan.py` honors `PLAN_ROOT`; `plan-gate.py` prints the root-differs warning. 3 new tests.
 - `dev-lifecycle`: light mode writes a minimal R-id plan when the caller needs requirement ids; a Draft plan may be written before a merged kickoff stop.

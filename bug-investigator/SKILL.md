@@ -21,6 +21,7 @@ Begin EVERY response with a step label: `[Bug 1/5: Reproduce]` · `[Bug 2/5: Evi
 - Steps 1–3 are **read-only**: you may run the app, tests and read-only commands, add temporary debug output only if the user agrees and you remove it afterward. Do not change behavior until the root cause is confirmed.
 - Never fabricate reproduction or test results; report what actually ran.
 - Take line numbers from tool output (`grep -n` / file viewer) in the same turn; re-check them after any edit.
+- If the app hard-codes its port or data dir, reproduce on a temp copy, never the source tree.
 
 ## Step 1 — Reproduce
 
@@ -78,7 +79,7 @@ Related risks / same pattern elsewhere: <file:line list or none>
 Suggested new rule (repeat habit only): <bullet for lessons-learned, or none>
 ```
 
-If the bug is a repeat habit of the user (same mistake class seen before), propose a ready-to-paste bullet for `codebase-auditor/references/lessons-learned.md`; add it only after the user agrees.
+If the bug is a repeat habit of the user (same mistake class seen before), propose a ready-to-paste bullet for `codebase-auditor/references/lessons-learned.md` (the audit list; use `test-case-writer/references/lessons-learned.md` for a missing-test habit); add it only after the user agrees.
 
 ## Fix-attempt limit
 

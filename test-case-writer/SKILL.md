@@ -17,7 +17,7 @@ Turn requirements and code into a verified test suite. Honest results only.
 - Anti-hallucination: cite `file:line` for the code under test; only call functions, fixtures and helpers that actually exist. Do not mock modules you have not opened.
 - Agent-agnostic: "inspect the repo", "run the test command" — use your environment's tools.
 - For a bug-fix regression test, `bug-investigator` leads: its Step 4 sets the order (test first, 1-3 case list instead of the full table); use the full table here only if the user asks for broader coverage.
-- Do not change production code to make tests pass. If a test reveals a bug, report it (see Step 5) and let the user/dev-lifecycle decide.
+- Do not change production code to make tests pass, or just to make it testable (hard-coded port or data dir: run a copy, see Step 3). If a test reveals a bug, report it (see Step 5) and let the user/dev-lifecycle decide.
 
 ## Step 1 — Gather context
 
@@ -40,7 +40,7 @@ Coverage rules for every requirement:
 - **Boundary / edge:** min/max length and values, empty/zero/one/many, off-by-one, first/last item, unicode and whitespace, duplicates, date/timezone limits, pagination edges, concurrency where relevant.
 - **Negative / error:** invalid type/format, missing required field, unauthorized/forbidden, not found, conflict, dependency failure (DB/network down), malformed payload. Assert the specific error, not just "throws".
 
-Also read `references/lessons-learned.md` and add a case for each rule that applies to this feature. If none apply, say so in the report (`Lessons applied: none apply because <reason>`).
+Also read `references/lessons-learned.md` and add a case for each rule that applies to this feature. A rule that cannot apply gets one line `N/A: <reason>`, no boilerplate; if none apply, say so (`Lessons applied: none apply because <reason>`).
 
 Target column: take the function name and line from tool output (`grep -n` / viewer) in the same turn, not from memory.
 
@@ -72,7 +72,9 @@ Inspect manifests and config, then existing test files:
 
 Then match the style of 1–2 neighbouring test files: file location and naming, describe/it vs function names, assertion style, fixtures/factories, mocking approach, setup/teardown, test data conventions. Put new tests where existing ones live.
 
-If the test command is unclear, read the README/scripts/CI config rather than guessing.
+If the test command is unclear, read the README/scripts/CI config rather than guessing. Node 22: bare `node --test` (not `node --test test/`).
+
+**Run on a copy** (app hard-codes a port or data dir): copy `src` to a temp dir, start it as a subprocess with an env var or `--require`/preload override, and test that; never edit production code just to test.
 
 ## Step 4 — Write the tests
 
@@ -82,7 +84,8 @@ If the test command is unclear, read the README/scripts/CI config rather than gu
 - Each test must be able to FAIL: assert concrete values, not just "no exception". Avoid snapshot-only assertions for logic.
 - Reference the case ID or requirement in the test name or a short comment (`// R2 boundary`) to keep traceability; the report may cite a test by name instead of `file:line` when there are more than ~20 tests.
 - A regression test must be run against the unfixed code first and must fail there; a case that passes before the fix cannot catch the bug, so label it "guard, not regression".
-- Do not weaken or delete existing tests; do not leave `skip`/`only` behind.
+- Do not weaken or delete existing tests; do not leave `skip`/`only` behind. New files keep the repo's line endings. After moving code, check unused and missing imports.
+- **Characterization tests** (legacy code with no tests): pin what the code does today, wrong-looking quirks included, tag them `[quirk]` and commit them green. This is not a red test: a quirk is recorded, and a quirk the user calls a defect is reported (next rule), not committed red. After an APPROVED fix, change only the asserted value of the pinned test, cite the fix commit or defect id in its name or comment, never delete it. (`refactor-planner` forbids editing them during a behavior-preserving refactor; a fix is not one.)
 - A test that exposes a REAL defect stays in the suite only with an explicit expected-failure marker the framework supports (`unittest.expectedFailure`, pytest `xfail(strict=True)`, `test.fails`, or `t.todo()` in `node:test`, which has no `xfail`) and a link to the defect; otherwise report it in chat without committing a red test. Never leave CI silently red.
 
 ## Step 5 — Run and report (real results)

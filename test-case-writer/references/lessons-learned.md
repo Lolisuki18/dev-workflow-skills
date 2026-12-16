@@ -1,6 +1,6 @@
 # Lessons Learned (recurring test gaps → rules)
 
-Test scenarios this user's code repeatedly fails or forgets. During Step 2 (design), add a test case for every rule below that applies to the feature.
+Test scenarios this user's code repeatedly fails or forgets. During Step 2 (design), add a test case for every rule below that applies to the feature; a rule that cannot apply gets one line `N/A: <reason>`.
 
 Format: `- [area] Always test X — why / how it usually breaks. (added YYYY-MM-DD, from <project>)`
 

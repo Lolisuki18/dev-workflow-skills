@@ -33,7 +33,7 @@ Sub-skills invoked from a phase (`feature-plan-writer`, `test-case-writer`, `cod
 Before Phase 1, judge the size from the request and a quick look at the repo:
 
 - **Trivial** (one file or a few lines; typo, rename, copy change, config tweak, obvious one-line bug plus its regression test): do NOT run the 5 phases. Say in one line that you are using light mode, make the change, run the project's format/lint/test commands for that file, and report (or hand off to `../bug-investigator/` if diagnosis is needed). No plan file, no phase labels.
-- **Small** (one self-contained behavior, ≤ ~3 files, no schema change and no breaking contract change; one additive endpoint in a change of ≤ ~5 files that the plan keeps small does not by itself force Normal, use judgement): light mode with a mini-plan: state in 3–5 bullets what you will change, wait for the user's "ok", implement, then run or add the relevant tests (`test-case-writer`). Use `[Light mode]` as the label. Skip `plan/` files and the final audit.
+- **Small** (one self-contained behavior, ≤ ~3 files, no schema change and no breaking contract change; one additive endpoint in a change of ≤ ~5 files that the plan keeps small does not by itself force Normal, use judgement): light mode with a mini-plan: state in 3–5 bullets what you will change, wait for the user's "ok", implement, then run or add the relevant tests (`test-case-writer`). Use `[Light mode]` as the label. Skip the final audit; skip `plan/` files unless the caller (e.g. `delivery-lifecycle`) needs requirement ids: then write a minimal plan file with R-ids (`R1..Rn`) so QA and PR stages can cite `<plan>:Rn`.
 - **Normal / Large** (new feature, several modules, new data model or API, greenfield, anything the user calls a project): run all 5 phases below.
 
 Size by counting files, requirements and behaviors in the request and the repo, never by the user's adjective: "a small app" or "a tiny tool" that needs several modules, a data model or a CLI plus storage is still Normal.
@@ -44,7 +44,7 @@ When unsure, ask the user in one line: "Việc này nhỏ, làm nhanh luôn hay 
 
 **An approved plan already exists** for this request (`init-plan.py --status` says Approved / In progress): announce it, verify in one short check that it still matches the request and the repo, then skip Phases 1-2 (no second plan) and go to the Phase 3 gate.
 
-Otherwise Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`: the plan file is created in Phase 2, after the Phase 1 approval. First decide the mode by inspecting the repo:
+Otherwise Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`: the plan file is created in Phase 2, after the Phase 1 approval. Exception: when the caller already merged Phase 1 into its kickoff with a single approval stop, write the Draft plan file BEFORE that stop (status stays Draft; no source is touched until approved). First decide the mode by inspecting the repo:
 
 - **Greenfield** (empty directory, or only a raw idea such as "I want an English-learning app").
 - **Brownfield** (repo already has code).

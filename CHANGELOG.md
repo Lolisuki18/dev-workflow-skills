@@ -5,6 +5,10 @@ Format: newest first. Skills are prompts, so "breaking" means a change in behavi
 ## [Unreleased]
 
 ### Changed
+- `refactor-planner`: every step line ends with Files / Check / Revert; the two stops merge only when the baseline is green and no gaps or new tests exist (found by a Haiku eval run).
+- Round-2 fixes: project markers (Dockerfile, compose, `.env.example`, Makefile, `setup.cfg`, `*.sln`) in the shared root rule of `init-plan.py` / `plan-gate.py`; `init-plan.py` honors `PLAN_ROOT`; `plan-gate.py` prints the root-differs warning. 3 new tests.
+- `dev-lifecycle`: light mode writes a minimal R-id plan when the caller needs requirement ids; a Draft plan may be written before a merged kickoff stop.
+- `feature-plan-writer`: one shared note to use `py -3` on Windows when `python` is the Store stub.
 - Friction fixes from a second real run (Queueline): project-root rule in `feature-plan-writer`, `dev-lifecycle` and `ci-cd-setup`; `init-plan.py` and `plan-gate.py` now default to the nearest `plan/` or project manifest upward (then the git toplevel), `init-plan.py` prints `warning=` when that is not the cwd, `plan-gate.py` honors `--root` / `PLAN_ROOT`. 4 new tests.
 - `dev-lifecycle`: an already approved plan skips Phases 1-2; files that only split a listed module need no stop; Phase 4 table-before-tests allows the same turn; traceability may cite test names above ~20 tests; formatter question goes in the Phase 1 batch; one additive endpoint no longer forces Normal mode by itself.
 - `feature-plan-writer`: standalone runs state Level/Architecture assumptions instead of asking when the brief is enough; Vietnamese messages are translated; the file list may be refined during implementation.

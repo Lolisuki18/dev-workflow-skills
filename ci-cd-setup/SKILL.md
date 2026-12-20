@@ -37,7 +37,7 @@ Wait for approval before writing files. Hosting and deploy choices are the user'
 
 ## Step 3 — Write
 
-Load `references/pipeline-templates.md` for structure and adapt it to the detected commands.
+Load `references/pipeline-templates.md` for structure and adapt it to the detected commands. For Go, Rust, Android or iOS also load `references/pipeline-stacks.md`.
 
 - Workflow file(s) with least-privilege `permissions`, dependency cache keyed by the lockfile (skip when no external dependencies or lockfile exist), and timeouts.
 - `Dockerfile` (when containerization is in scope): multi-stage, non-root user, `.dockerignore`, no secrets in layers, healthcheck when the app has an endpoint.

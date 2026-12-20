@@ -11,7 +11,7 @@ Commit: <short hash, or "not a git repo"> · Branch: <name> · Uncommitted chang
 Site type: <ecommerce|content|app> · Personal data: <yes/no> · Visitors: <regions> · Runtime: <URL and tool, or "not run: reason">
 
 ## Summary
-Blockers: N · Advisories: N · Needs human: N · Pass: N · N-A: N
+Pass N · Fail N (Blockers N, Advisories N) · Needs human N · N-A N (the four statuses add up to 20; Blockers and Advisories are a split of Fail, never added to Needs human)
 
 ## Items
 | # | Item | Status | Evidence | Fix |

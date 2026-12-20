@@ -1,11 +1,11 @@
 # dev-workflow-skills
 
-Eleven independent, cross-agent **Agent Skills** (open Agent Skills format: a folder with `SKILL.md` + optional `references/` and `scripts/`) covering the path from a rough idea to planned, implemented, tested, debugged and audited code. Works with Claude Code, Cursor, Gemini CLI, Codex and any agent that reads `SKILL.md`.
+Twelve independent, cross-agent **Agent Skills** (open Agent Skills format: a folder with `SKILL.md` + optional `references/` and `scripts/`) covering the path from a rough idea to planned, implemented, tested, debugged and audited code. Works with Claude Code, Cursor, Gemini CLI, Codex and any agent that reads `SKILL.md`.
 
 ## Skill index
 
 <!-- skills:start -->
-**11 skills.** This index is generated from each `SKILL.md`; run `python scripts/readme-index.py` to refresh it.
+**12 skills.** This index is generated from each `SKILL.md`; run `python scripts/readme-index.py` to refresh it.
 
 | Skill | What it does |
 |---|---|
@@ -20,6 +20,7 @@ Eleven independent, cross-agent **Agent Skills** (open Agent Skills format: a fo
 | [`refactor-planner`](refactor-planner/SKILL.md) | Plans and performs a behavior-preserving refactor in small verified steps |
 | [`security-reviewer`](security-reviewer/SKILL.md) | Reviews code for security weaknesses in strictly read-only mode |
 | [`test-case-writer`](test-case-writer/SKILL.md) | Designs a classified test-case table (happy path, boundary/edge, negative/error) from a plan and the code just written |
+| [`web-launch-checker`](web-launch-checker/SKILL.md) | Audits a website's readiness before going public in strictly read-only mode |
 <!-- skills:end -->
 
 ## Skills
@@ -37,6 +38,7 @@ Eleven independent, cross-agent **Agent Skills** (open Agent Skills format: a fo
 | [`code-explainer`](code-explainer)           | Read-only onboarding map of an unfamiliar repo, with one traced flow                       |
 | [`ci-cd-setup`](ci-cd-setup)                 | CI pipeline, Dockerfile and deploy/rollback guide from the repo's real commands            |
 | [`performance-profiler`](performance-profiler) | Measure first: baseline, profile the hotspot, one change at a time, report measured gains |
+| [`web-launch-checker`](web-launch-checker)   | Read-only pre-launch website check: 20 items (legal pages, personal data, claims, accessibility basics, cookie consent), blockers vs advisories, re-run diff |
 
 ## Flow
 
@@ -97,6 +99,7 @@ migration-writer/     SKILL.md, references/{migration-patterns,migration-stacks}
 code-explainer/       SKILL.md
 ci-cd-setup/          SKILL.md, references/{pipeline-templates,pipeline-stacks}.md
 performance-profiler/ SKILL.md, references/{profiling-playbook,profiling-stacks}.md
+web-launch-checker/   SKILL.md, references/{detect-static,runtime-checks,legal-basis,report-template}.md
 scripts/validate-skills.py   # repo checker (not a skill)
 scripts/install.py           # links/copies the skills into an agent's skills folder
 scripts/plan-gate.py         # optional Claude Code hook: blocks code edits while the plan is Draft
@@ -232,6 +235,7 @@ Junctions need no admin rights; use `-ItemType SymbolicLink` if you prefer (requ
 - "Giải thích repo này cho tôi" → `code-explainer`.
 - "Viết pipeline CI và Dockerfile" → `ci-cd-setup`.
 - "Endpoint này chạy chậm, tối ưu giúp tôi" → `performance-profiler`.
+- "Kiểm tra website trước khi public" → `web-launch-checker`.
 
 ## About `plan/`
 

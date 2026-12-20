@@ -55,7 +55,7 @@ Save it to `<project root>/launch-check/launch-check-<YYYY-MM-DD>.md` without as
 
 Statuses: `Pass`, `Fail`, `Needs human`, `N-A` (with the reason). Applicability: 4 only for e-commerce (also paid services); 5-8 only if personal data is collected; 9 and 18 only if third-party trackers exist (none found = N-A with the grep as evidence); 19 only for the regions the user named; 13 is a blocker for e-commerce, else an advisory.
 
-**Blocker** = an applicable `Fail` among items 1-4, 6-9, 11-13, 18, 19. **Advisory** = a `Fail` among 5, 10, 14-17, 20, and every `Needs human` item. Items 10, 11, 12 (truth and evidence), 15 (without a runtime check) and the legal adequacy of any policy text are never `Pass` from code alone. If nothing applicable fails, say "0 blockers" and list what was checked; never invent a blocker.
+**Blocker** = an applicable `Fail` among items 1-4, 6-9, 11-13, 18, and a `Fail` of 19 (see below). **Advisory** = a `Fail` among 5, 10, 14-17, 20. `Needs human` items are listed in their own section and are not counted as blockers or advisories. Item 19 is a roll-up: it names the regions and law sets that apply and points to the items that carry the failures (6-9, 18); it is `Pass` when those items hold, `Needs human` when a regional duty cannot be proven from the code, and `Fail` only for a regional duty no other item covers (for example no "Do Not Sell or Share" link where data is sold or shared). Never fail 19 only because 6-9 or 18 failed. Items 10, 11, 12 (truth and evidence), 15 (without a runtime check) and the legal adequacy of any policy text are never `Pass` from code alone. If nothing applicable fails, say "0 blockers" and list what was checked; never invent a blocker.
 
 ## After the report
 

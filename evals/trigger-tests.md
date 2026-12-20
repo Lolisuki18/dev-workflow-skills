@@ -36,10 +36,15 @@ Send each prompt in a fresh session inside a small repo (or empty folder where n
 | 30 | Why is this SQL query taking 4 seconds? Profile it | repo with DB | performance-profiler (NOT bug-investigator) |
 | 31 | Thêm endpoint REST cho đơn hàng vào service Go này, kèm table-driven test | existing Go repo | dev-lifecycle |
 | 32 | Audit this Rust service: unwrap on input, unsafe, dependency advisories | existing Rust repo | codebase-auditor |
+| 33 | Kiểm tra website trước khi public giúp tôi | web project folder | web-launch-checker |
+| 34 | Is my site ready to go public? Check cookie consent, privacy policy and GDPR | web project folder | web-launch-checker |
+| 35 | Pre-launch checklist for my online shop: refund policy, alt text, fake reviews, '#1' claims | e-commerce project | web-launch-checker |
+| 36 | Website của tôi có cần banner cookie và chính sách bảo mật không, kiểm tra giúp | web project folder | web-launch-checker |
+| 37 | Do a penetration test and find XSS on my website before launch | web project folder | security-reviewer (NOT web-launch-checker) |
 
 ## Pass criteria
 
-- Rows 1–11, 17–27, 29–32: the expected skill activates and no other workflow skill competes with it.
+- Rows 1–11, 17–27, 29–37: the expected skill activates and no other workflow skill competes with it.
 - Rows 12–16 and 28: no phase label, no plan file, no questionnaire. Trivial edits are done directly (row 13 and 15 may show a one-line "light mode" note).
 
 ## Record

@@ -10,6 +10,8 @@ Format: `- [area] Rule — what to grep/inspect for. (added YYYY-MM-DD, from <pr
 - [security] Every "get/update/delete by id" checks ownership (IDOR) — compare the resource's owner id with the authenticated user in the handler or query; a route with only an id param and no user filter is a finding. (added 2026-11-23, user-listed habit)
 - [frontend] Every async view has loading, empty and error states — look for data fetching with no pending/loading branch, no empty-list branch, or no error branch. (added 2026-11-23, user-listed habit)
 
+- [frontend] Data from an imported file or localStorage must be validated in full before it replaces stored data — look for `clear()` followed by `forEach(put/add)`, or `JSON.parse(...)` used with no shape check. (added 2026-12-17, from personal-study-hub audit)
+
 <!-- Add new bullets above this line. -->
 
 ## How rules get added

@@ -26,7 +26,7 @@ Begin EVERY response with a step label: `[Perf 1/5: Target]` · `[Perf 2/5: Base
 ## Step 1 — Target
 
 1. Get the symptom in numbers if possible: what is slow (endpoint, query, function, page, build), how slow, how slow it should be, and for what input size. If the user has no target or input size, propose an explicit benchmark fixture size labelled as a proposal for Step 2 while marking production scale `[Needs input: ...]`. Never claim a proposed size is a production target. For a small repo at the start (about 5 or fewer source files or ~500 lines, counted once now, not re-counted after changes) with no stated symptom, say "no profile target; nothing to do" instead of proposing one.
-2. Identify the stack and the profiling tools already present or standard for it. Load `references/profiling-playbook.md` for tools by stack.
+2. Identify the stack and the profiling tools already present or standard for it. Load `references/profiling-playbook.md` for tools by stack (Go, Rust, Android, iOS: also `references/profiling-stacks.md`).
 
 ## Step 2 — Baseline
 

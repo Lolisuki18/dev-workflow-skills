@@ -30,7 +30,7 @@ Begin EVERY response with a step label: `[Migrate 1/5: Impact]` · `[Migrate 2/5
 
 ## Step 2 — Strategy
 
-Load `references/migration-patterns.md` and choose the path:
+Load `references/migration-patterns.md` (Go, Rust, Android, iOS: also `references/migration-stacks.md`) and choose the path:
 
 - **Schema:** expand → migrate data → switch code → contract. Never drop or rename in the same release that stops using it.
 - **Data sweep** (close stale rows, normalize values): put a one-time rewrite of existing rows in the migration (with backup and approval); put a rule that must hold every day (for example expire yesterday's rows) in application code at startup or on first use. Say which one you chose and why.

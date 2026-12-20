@@ -37,9 +37,9 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "references" / "plan-templat
 
 MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "package.json", "go.mod", "Cargo.toml",
              "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "pubspec.yaml",
-             "Package.swift", "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml",
+             "Package.swift", "go.work", "settings.gradle", "settings.gradle.kts", "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml",
              "compose.yaml", ".env.example", "Makefile")
-MANIFEST_GLOBS = ("*.csproj", "*.sln")
+MANIFEST_GLOBS = ("*.csproj", "*.sln", "*.xcodeproj", "*.xcworkspace")
 
 
 def find_root(start: Path) -> Path:

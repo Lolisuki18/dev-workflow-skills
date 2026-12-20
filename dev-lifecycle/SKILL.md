@@ -25,6 +25,7 @@ Sub-skills invoked from a phase (`feature-plan-writer`, `test-case-writer`, `cod
 - **Project root:** if the project is a subfolder of a larger git repository (git toplevel differs from the project folder), the project root is the folder the user named, else the folder containing the project's manifest. Pass it explicitly (e.g. `--root .`), keep `plan/` and artifacts under it, and scope git log/diff to that path.
 - Agent-agnostic: say "inspect the repo", "run the lint/test commands" — use whatever tools your environment offers.
 - Anti-hallucination: every claim about existing code cites `file:line`. Never import or recommend a library that is not installed or declared in the manifest unless you flag it as a NEW dependency and ask first.
+- Plan requirements are `R1..Rn`; with several plans write `<plan number>:Rn` (for example `002:R3`). Never reuse a retired id.
 - Templates for each phase output: Phase 1 in `references/phase-templates.md` (load it when producing the first Phase 1 output); Phases 2-5 in `references/phase-templates-p2-p5.md` (load it once, when the Phase 1 hard stop is answered and you start Phase 2, or when you resume at a later phase).
 - Do not run `git commit` or `git push` unless the user asked (say so once); the plan's Resume point, not a commit, carries progress.
 
@@ -42,33 +43,11 @@ When unsure, ask the user in one line: "Việc này nhỏ, làm nhanh luôn hay 
 
 ## Phase 1 — Discovery & Clarification
 
+Read `references/phase-1-discovery.md` first (greenfield batch, brownfield checks, architecture and formatter questions, new-module rules, Proactive Advisor).
+
 **An approved plan already exists** for this request (`init-plan.py --status` says Approved / In progress): announce it, verify in one short check that it still matches the request and the repo, then skip Phases 1-2 (no second plan) and go to the Phase 3 gate.
 
-Otherwise Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`: the plan file is created in Phase 2, after the Phase 1 approval. Exception: when the caller already merged Phase 1 into its kickoff with a single approval stop, write the Draft plan file BEFORE that stop (status stays Draft; no source is touched until approved). First decide the mode by inspecting the repo:
-
-- **Greenfield** (empty directory, or only a raw idea such as "I want an English-learning app").
-- **Brownfield** (repo already has code).
-
-### Greenfield
-Ask ONE batched message of 4–5 questions covering: platform (web/mobile/desktop/CLI), MVP scope (3–5 must-have features), tech stack, data & storage, and auth/deployment. Fold the **project level** (`fresh | junior | mid | senior`, table in `references/architecture-guide.md`) into the MVP or stack question so the batch stays at 4–5 questions. Give every question lettered options with a recommended default (A/B/C) so the user can answer with e.g. "1A 2B 3A". Use the template in `references/phase-templates.md`. If the request already answers a question (for example "a Python CLI" answers platform and stack), do not ask it: list the pre-filled answers in one line for confirmation and ask only what is missing (as in brownfield).
-
-**Architecture choice:** when the stack is known, read `references/architecture-guide.md`. Briefly explain Feature-based vs Clean Architecture (what each is), recommend one for the user's stack with the reason, and let them choose (A/B/C). Skip the lecture if they already named a style. Record it as `Architecture: <style> — <reason>` and `Level: <level>` in the Spec Summary. For brownfield, infer the level from evidence and state it.
-
-**Code-format suggestion:** once the stack is known (or proposed), read `references/formatter-setup.md` and recommend the extensions/config for that stack. Ask in the same batch whether the user wants you to generate `.editorconfig`, `.vscode/extensions.json` and the formatter config (Prettier/Ruff/etc.) during scaffolding; skip the question when the stack has no formatter package to add. Do not create them without a yes.
-
-### Brownfield
-Before asking anything:
-1. Inspect the repo layout, manifests (package.json, pyproject.toml, pom.xml, *.csproj, pubspec.yaml, go.mod, Cargo.toml, build.gradle.kts, Package.swift...), and code related to the request.
-2. Read existing files in `plan/` (if any) to learn established architecture, naming, data model and decisions.
-3. Only then ask about what is genuinely ambiguous. Do not ask what the code already answers; state what you found with `file:line`.
-
-**New module inside an existing repo** (greenfield module, brownfield repo): the module gets its own folder (`<module>/` or the repo's existing layout for modules). Existing sibling modules are not touched, audited or refactored. Plans stay in the repo's `plan/`, numbered; when several plans exist, write requirement ids as `<plan number>:Rn` (for example `002:R3`). Put QA and docs output in `qa-artifacts/<module>/` and `docs/<module>/` (the `ai-workflow-suite` convention, stated here because it may not be installed).
-
-### Proactive Advisor (always include)
-End the clarification with a short section **Cố vấn chủ động / Proactive Advisor**:
-- a cleaner or simpler solution than what the user described, if one exists;
-- risks (security, scaling, data loss, scope creep, licensing);
-- existing code/utilities that should be reused (cite `file:line`).
+Otherwise Phase 1 creates no files and runs no script except the read-only `init-plan.py --check`.
 
 ### HARD STOP
 Stop after the questions + advisor notes. Wait until the user confirms the spec ("chốt", "ok", answers given). Then write a 5–10 line **Spec Summary** and ask for a final yes only if answers were partial. Do not start Phase 2 before that.
@@ -83,46 +62,17 @@ Do NOT create or modify any source file until the user approves the plan ("ok", 
 
 ## Phase 3 — Implementation
 
-**Gate:** before the first code change, confirm the latest plan file says `Status: Approved` (or `In progress`); `feature-plan-writer`'s `init-plan.py --require-approved` exits 3 if not. If it is still `Draft`, you skipped the Phase 2 stop: go back and ask. Set `Status: In progress` once coding starts (`init-plan.py --set-status "In progress"`), and `Done` after Phase 5. Optional hard enforcement via a hook: `docs/hard-stop-enforcement.md`.
+Read `references/phase-3-implementation.md` first (slices, baseline, file-list limit, fix-attempt limit, Resume point). Create no test files in Phase 3: print the Phase 4 test-case table first.
 
-- Work in small **vertical slices** (one requirement end to end: data → logic → API/UI), in the order set by the approved plan.
-- Stay inside the plan's file list. If you discover a needed change outside it, stop and tell the user; update the plan first. Exceptions, allowed without a stop and listed in the phase output: hygiene files (`.gitignore` entries such as `__pycache__/`, lock files) and new files that only split a listed module.
-- Tiny projects (≤ ~4 modules): several slices may be implemented in one pass, but the report must still list each slice's check result separately, and the Resume point is still updated per slice.
-- Baseline first: before changing code, run the project's checks once (format, lint, type-check, tests) and record items that already fail (e.g. an existing `tsc` error). Only NEW failures block a slice; list the baseline failures in the report.
-- Keep each file's existing line endings (CRLF or LF) and edit in place; do not rewrite whole files.
-- No unrelated refactors, no drive-by renames, no new dependencies that are not in the plan.
-- Fix-attempt limit: if a format/lint/type-check/build failure survives 3 distinct fix attempts, stop. Report the exact command, error and what you tried, then ask the user. Do not loop silently or loosen the check.
-- Update the plan's "Resume point" (section 10) after each slice, also when several slices are batched in one pass: current slice, next step, open issues. A new session must be able to continue from it alone.
-- After each slice run, using the project's own commands: formatter, linter, type-check/compile. Fix issues you introduced before moving on. Report commands run and real results. If no formatter or linter is configured, run instead a compile/syntax check (for example `python -m compileall`) and the test run with warnings as errors where supported, and state "no formatter configured" as the evidence; do not add one without asking.
-- Mark each Rn done in the plan's checklist as its slice finishes.
+**Gate:** before the first code change, confirm the latest plan file says `Status: Approved` (or `In progress`); `feature-plan-writer`'s `init-plan.py --require-approved` exits 3 if not. If it is still `Draft`, you skipped the Phase 2 stop: go back and ask. Set `Status: In progress` once coding starts (`init-plan.py --set-status "In progress"`), and `Done` after Phase 5.
 
 ## Phase 4 — Testing & Verification
 
-1. Invoke the `test-case-writer` skill, in this order: (a) first write the test-case table (Req | case | class | expected) into the plan's Test plan section and print it; (b) only then create the test files, after the table is printed (same turn is fine when the table comes first); (c) run them. A table printed or written after the first test file exists does not count. If you notice you already wrote test code first, say so in the report instead of back-dating the table.
-2. After the tests ran, build the **traceability table** (a different table from the test-case table): each Rn → implementing `file:line` → test name (with `file:line` when ≤ ~20 tests, the name alone above that) → pass/fail.
-3. Any requirement without code or without a passing test is reported as a gap and fixed (back to Phase 3 for that slice) or explicitly accepted by the user. A requirement that cannot be unit-tested (keyboard use, phone-width layout, visual states) but was verified by actually running the app (browser or emulation) counts as `manual (ran)` with an evidence line: what you did, what you saw. If it was not run, mark it `not run` with the reason (tooling or environment cannot start the UI); never claim it; it stays a gap. For a browser UI, run the "Frontend check" in `references/frontend-check.md` (keyboard path, visible focus, 360px width without horizontal scroll, console errors, empty/error/loading states).
-4. Never fabricate results. If tests cannot be run, say so and why.
-5. Test depth follows the project `Level` (see `test-case-writer`). If the user chooses to skip tests or the quality scan, do not argue twice: record `Testing: skipped by user` (and/or `Quality scan: skipped by user`) in the plan's progress checklist, and repeat it in the Phase 5 wrap-up as a remaining risk ("chưa chạy test trước khi review/release"). The final report and any commit message must never imply that skipped checks passed.
+Read `references/phase-4-testing.md` first (table-before-tests order, traceability table, gaps, `manual (ran)` evidence, skipped-test records). Never fabricate results; browser UI also needs `references/frontend-check.md`.
 
 ## Phase 5 — Final Audit & Wrap-up
 
-Quick scan of ONLY the code written in this session using the `codebase-auditor` checklists (read its `references/` files matching the stack, skipping any already loaded in this session; stay read-only in this phase except for fixing issues you introduced, which you list):
-
-- architecture & layering consistent with `plan/` concepts;
-- security basics (secrets, input validation, authz, injection);
-- leftover debug logs, dead code, commented-out blocks, stray TODOs.
-
-After ANY fix made in this phase, re-run the Phase 4 checks (tests, and the frontend check for UI changes) and say so in the wrap-up.
-
-Close the plan file: set the `Testing:` and `Quality scan:` lines in its checklist to `done` or `skipped by user`, write a final Resume point ("all slices done"), and set `Status: Done` (`init-plan.py --set-status Done`). Then deliver the wrap-up using the template: what was built, files changed, how to run, test results, remaining risks/tech debt, suggested next steps. Remind the user that `plan/` is git-ignored (see `feature-plan-writer`).
-
-### Optional PR step (separate skills, never required)
-
-If the user is about to open a pull request, offer the PR skills from https://github.com/Lolisuki18/pull-request-skills when they are installed: `pre-pr-self-review` (check the diff against the plan's R1..Rn), `commit-message-writer` and `pr-description-writer` (title and description). If they are not installed, mention the repo link once and move on. Do not block the wrap-up on them.
-
-### Other skills to offer when they fit
-
-After the wrap-up, offer (never start without a yes): `security-reviewer` when the feature touches auth, payments, uploads or personal data; `performance-profiler` when a measured slowness remains; `ci-cd-setup` when the project has no pipeline; `migration-writer` when the plan changed the database schema. For QA and documentation of the finished feature, the sibling repos `qa-workflow-skills` (`qa-lifecycle`) and `docs-workflow-skills` (`docs-lifecycle`), or `delivery-lifecycle` in `ai-workflow-suite`, carry the work further.
+Read `references/phase-5-wrapup.md` first (read-only scan of this session's code, closing the plan, wrap-up, optional PR and follow-up skills). After ANY fix made in this phase, re-run the Phase 4 checks. Never offer or start follow-up skills without a yes.
 
 ## Bugs found along the way
 

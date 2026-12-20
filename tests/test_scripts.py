@@ -249,6 +249,28 @@ class SubfolderRootTests(TempRepo):
         self.assertEqual(k["plan_file"], "plan/001-demo.md")
         self.assertTrue((self.proj / "plan" / "001-demo.md").exists())
 
+    def test_go_rust_android_ios_markers_make_subfolder_the_root(self):
+        import importlib.util
+        mods = []
+        for name, path in (("ip2", INIT), ("pg2", GATE)):
+            spec = importlib.util.spec_from_file_location(name, path)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            mods.append(m)
+        cases = (("go", "go.mod", "file"), ("rust", "Cargo.toml", "file"), ("android", "settings.gradle.kts", "file"),
+                 ("ios-spm", "Package.swift", "file"), ("ios-xcode", "App.xcodeproj", "dir"),
+                 ("ios-ws", "App.xcworkspace", "dir"), ("gowork", "go.work", "file"))
+        for name, marker, kind in cases:
+            proj = self.root / name
+            deep = proj / "src" / "x"
+            deep.mkdir(parents=True)
+            if kind == "dir":
+                (proj / marker).mkdir()
+            else:
+                (proj / marker).write_text("x\n", encoding="utf-8")
+            for m in mods:
+                self.assertEqual(m.find_root(deep), proj, (name, marker))
+
     def test_gate_warns_when_root_differs_from_cwd(self):
         (self.proj / "Dockerfile").write_text("FROM python:3\n", encoding="utf-8")
         (self.proj / "src").mkdir()

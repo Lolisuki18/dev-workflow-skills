@@ -72,7 +72,7 @@ Inspect manifests and config, then existing test files:
 
 Then match the style of 1–2 neighbouring test files: file location and naming, describe/it vs function names, assertion style, fixtures/factories, mocking approach, setup/teardown, test data conventions. Put new tests where existing ones live.
 
-If the test command is unclear, read the README/scripts/CI config rather than guessing. Node 22: bare `node --test` (not `node --test test/`).
+If the test command is unclear, read the README/scripts/CI config rather than guessing; for Go, Rust, Android or iOS use `references/stack-commands.md` as the fallback. Node 22: bare `node --test` (not `node --test test/`).
 
 **Run on a copy** (app hard-codes a port or data dir): copy `src` to a temp dir, start it as a subprocess with an env var or `--require`/preload override, and test that; never edit production code just to test.
 

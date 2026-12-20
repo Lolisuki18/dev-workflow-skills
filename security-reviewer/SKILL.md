@@ -31,7 +31,7 @@ Begin EVERY response with a step label: `[Sec 1/4: Surface]` · `[Sec 2/4: Deep 
 
 ## Step 2 — Deep check
 
-Load `references/security-checklist.md` and apply the parts that match the stack (for a CLI or local tool, the "CLI / local tool" block; issues that only affect integrity of the user's own files are Low). Cover at least:
+Load `references/security-checklist.md` and apply the parts that match the stack (for Go, Rust, Android or iOS also load `references/security-go.md`, `references/security-rust.md`, `references/security-android.md` or `references/security-ios.md`; for a CLI or local tool, the "CLI / local tool" block; issues that only affect integrity of the user's own files are Low). Cover at least:
 
 - **Authentication:** password storage, login throttling, token lifetime, reset flow, session fixation.
 - **Authorization:** every route checks permission on the server; object-level checks (user A reading user B's data); role checks not only in the UI.

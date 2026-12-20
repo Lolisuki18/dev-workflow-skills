@@ -36,7 +36,7 @@ Begin EVERY response with a step label: `[Bug 1/5: Reproduce]` · `[Bug 2/5: Evi
 - Locate each stack frame in the code: `file:line`.
 - Check what changed: recent commits touching those files (`git log`, `git blame`, diff of last good vs bad version); consider `git bisect` when a known good version exists.
 - Check inputs and state: the data, config/env values (mask secrets), versions of dependencies actually installed.
-- Load `references/debug-playbook.md` for log-reading tips and the common root-cause catalog by symptom.
+- Load `references/debug-playbook.md` for log-reading tips and the common root-cause catalog by symptom; for Go, Rust, Android or iOS also `references/debug-stacks.md`.
 
 ## Step 3 — Root cause
 

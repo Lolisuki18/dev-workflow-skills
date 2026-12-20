@@ -4,7 +4,14 @@ Format: newest first. Skills are prompts, so "breaking" means a change in behavi
 
 ## [Unreleased]
 
+### Added
+- Sourced Go, Rust, Android (Gradle) and iOS (Xcode/SwiftPM) coverage, loaded on demand: a "Tools and stack checks" block in the four `codebase-auditor` `architecture-<stack>.md` files; `security-reviewer/references/security-{go,rust,android,ios}.md`; `test-case-writer/references/stack-commands.md`; `ci-cd-setup/references/pipeline-stacks.md`; `performance-profiler/references/profiling-stacks.md`; `migration-writer/references/migration-stacks.md`; `bug-investigator/references/debug-stacks.md`; a safety-net block in `refactor-planner/references/refactor-catalog.md`. Each file cites the official pages it was checked against (2026-12-17); claims without a fetched page are marked `(practice)` or `(unverified)` (Apple documentation pages could not be retrieved). One pointer line was added to each affected `SKILL.md`.
+- `init-plan.py` / `plan-gate.py` project markers: `go.work`, `settings.gradle(.kts)`, `*.xcodeproj`, `*.xcworkspace` (a test covers every stack marker in both scripts).
+- Evals 15, 15b, 15c, 15d: one seeded audit per stack (Go, Rust, Android, iOS).
+
 ### Changed
+- `dev-lifecycle`: Phase 3 forbids test files before the test-case table; Phase 4/5 require visible proof lines (`Test table printed`, `Sub-skill: test-case-writer loaded`, `Quality scan: checklists read`); scenario 14 asserts all three.
+- `dev-lifecycle`: SKILL.md trimmed from 16.7 KB to about 8 KB with no rule change; per-phase detail moved to `references/phase-1-discovery.md`, `phase-3-implementation.md`, `phase-4-testing.md`, `phase-5-wrapup.md`, each read by a `Phase N: read ... first` pointer.
 - Friction fixes from a legacy Node run: `test-case-writer` gets characterization tests (`[quirk]`, change-after-approved-fix protocol) and a "run on a copy" recipe; auditor, bug-investigator, security-reviewer, profiler run a copy of apps with hard-coded port or data dir; `migration-writer` file-store pattern; one small-scope definition (about 5 files or ~500 lines) in explainer, profiler, refactor-planner, auditor; lessons-learned rules allow one-line `N/A: <reason>`; `security-reviewer` keeps `ID` in the compact report, covers any static secret comparison and asks one-at-a-time vs batch fixes; `ci-cd-setup` action versions: repo major, else current major with `# verify version`.
 - `refactor-planner`: every step line ends with Files / Check / Revert; the two stops merge only when the baseline is green and no gaps or new tests exist (found by a Haiku eval run).
 - Round-2 fixes: project markers (Dockerfile, compose, `.env.example`, Makefile, `setup.cfg`, `*.sln`) in the shared root rule of `init-plan.py` / `plan-gate.py`; `init-plan.py` honors `PLAN_ROOT`; `plan-gate.py` prints the root-differs warning. 3 new tests.

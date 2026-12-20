@@ -88,20 +88,20 @@ Each repo is self-contained; install only what you need.
 ```
 dev-lifecycle/        SKILL.md, references/{phase-templates,phase-templates-p2-p5,formatter-setup,architecture-guide}.md
 feature-plan-writer/  SKILL.md, scripts/init-plan.py, references/{plan-template,architecture-conventions}.md
-test-case-writer/     SKILL.md, references/lessons-learned.md
+test-case-writer/     SKILL.md, references/{lessons-learned,stack-commands}.md
 codebase-auditor/     SKILL.md, references/{backend,frontend,security-and-ops,architecture-rules,architecture-<stack>,lessons-learned}.md
-bug-investigator/     SKILL.md, references/debug-playbook.md
+bug-investigator/     SKILL.md, references/{debug-playbook,debug-stacks}.md
 refactor-planner/     SKILL.md, references/refactor-catalog.md
-security-reviewer/    SKILL.md, references/security-checklist.md
-migration-writer/     SKILL.md, references/migration-patterns.md
+security-reviewer/    SKILL.md, references/{security-checklist,security-<go|rust|android|ios>}.md
+migration-writer/     SKILL.md, references/{migration-patterns,migration-stacks}.md
 code-explainer/       SKILL.md
-ci-cd-setup/          SKILL.md, references/pipeline-templates.md
-performance-profiler/ SKILL.md, references/profiling-playbook.md
+ci-cd-setup/          SKILL.md, references/{pipeline-templates,pipeline-stacks}.md
+performance-profiler/ SKILL.md, references/{profiling-playbook,profiling-stacks}.md
 scripts/validate-skills.py   # repo checker (not a skill)
 scripts/install.py           # links/copies the skills into an agent's skills folder
 scripts/plan-gate.py         # optional Claude Code hook: blocks code edits while the plan is Draft
 AGENTS.md  CHANGELOG.md  .gitattributes
-evals/                       # trigger tests + 7 scenarios with pass/fail checklists
+evals/                       # trigger tests + scenarios with pass/fail checklists
 tests/test_scripts.py        # automated tests for init-plan.py, plan-gate.py and install.py
 docs/                        # hard-stop-enforcement.md, maintenance.md, release notes
 README.md
@@ -243,7 +243,7 @@ Written rules can be ignored in long contexts, so approval is also stored in the
 
 ## Evals
 
-[`evals/`](evals) holds trigger tests (including prompts that must NOT trigger any skill) and twelve scenarios with MUST/SHOULD checklists. Run them on a real agent after editing a skill; results are logged in [`evals/README.md`](evals/README.md). So far they were run on Claude agents only, not yet on Cursor, Gemini CLI or Codex.
+[`evals/`](evals) holds trigger tests (including prompts that must NOT trigger any skill) and twelve scenarios (plus four stack audits for Go, Rust, Android and iOS) with MUST/SHOULD checklists. Run them on a real agent after editing a skill; results are logged in [`evals/README.md`](evals/README.md). So far they were run on Claude agents only, not yet on Cursor, Gemini CLI or Codex.
 
 ## Keeping it current
 

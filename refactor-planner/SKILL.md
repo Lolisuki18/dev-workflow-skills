@@ -24,7 +24,7 @@ Begin EVERY response with a step label: `[Refactor 1/5: Scope]` · `[Refactor 2/
 ## Step 1 — Scope
 
 1. Get the target (files, module, function) and the goal in one sentence: readability, duplication, testability, a smaller class, a dependency direction. If the user pasted an audit report, take the findings from it.
-2. Read the target and its callers. List the public surface that must not change (exports, routes, DB columns, CLI flags, event names).
+2. Read the target and its callers. List the public surface that must not change (exports, routes, DB columns, CLI flags, event names). While reading, trace each value the target uses to its source (the record itself, the logged-in user, the request, config) and ask whether the output is still right when those differ, not only whether the types match; note every bug with `file:line`; all of them go under "Left alone on purpose" in the report.
 3. **Small repo** (about 5 or fewer source files or ~500 lines, counted at the start) with no stated goal, say "no refactor target; nothing to do" instead of proposing one.
 4. Estimate size and risk: lines touched, callers, test coverage today. Write "out of scope" items explicitly.
 

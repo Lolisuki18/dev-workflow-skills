@@ -29,11 +29,22 @@ Use only the parts that match the stack. Each line is a question to answer from 
 - `.env` and credential files are git-ignored; example files hold placeholders.
 - Debug flags, stack traces and admin consoles are off in production configuration.
 - CORS is not `*` together with credentials; CSRF protection exists for cookie-based sessions.
+- Security headers (web pages): `Content-Security-Policy` without a blanket `unsafe-inline` / `*` in `script-src`, `frame-ancestors` (or `X-Frame-Options`) against clickjacking, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`. Look in app middleware, framework config, meta tags and proxy/hosting files; they may be set at a CDN you cannot see, so say so. Missing headers alone are Low; raise only with a concrete scenario (for example a framable page with a one-click destructive action).
+- Source maps: production builds do not publish `.map` files or inline maps (`sourceMappingURL`), unless intended. Low by itself, since client code is readable anyway; higher when the map exposes a secret or server-only code.
 
 ## Data protection
 - Responses return only needed fields (no password hash, internal ids, other users' PII).
 - Logs do not contain passwords, tokens, card numbers or full request bodies of sensitive endpoints.
 - TLS enforced; sensitive columns encrypted where the data class requires it.
+- Security events are logged with who, what, when and result: failed logins, password and role changes, admin actions, denied access. User input in log lines cannot forge entries (newlines escaped).
+- Backups: a backup and a tested restore exist for data that cannot be recreated; dumps are not in the repo, web root or a public bucket, and are encrypted when they hold sensitive data. Usually not visible in code: put it under "Not checked" as a question to the owner, not as a finding.
+
+## AI / LLM features (only if the app calls a model)
+- Untrusted text (user input, web pages, files, emails, retrieved documents) reaching the prompt can carry instructions. A system prompt is not a security control: permissions are enforced in code.
+- Model output is untrusted input: escaped before HTML, never passed directly to SQL, shell, `eval` or a URL fetch.
+- Tools the model can call run with the current user's permissions and validate their arguments; destructive or outbound actions need user confirmation.
+- Retrieval filters documents by the caller's access rights; no secrets or other users' data in prompts.
+- Provider keys stay on the server; model endpoints have authentication, rate limits and a spending or token cap.
 
 ## Dependencies and supply chain
 - Lockfile committed; versions pinned (N/A when no external dependencies exist).

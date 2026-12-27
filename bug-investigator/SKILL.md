@@ -54,7 +54,7 @@ Blast radius: <other places with the same pattern, file:line>
 If the cause is outside the code (config, data, infra, third-party), say so and propose the right action.
 
 ### HARD STOP
-Present the root cause and the proposed fix (what to change, risk, alternatives) and wait for the user's "ok". A confirmed defect the user did not report goes in as a separate item (with `file:line`) and is fixed only if the user approves it explicitly; in the NOT-REPRODUCED case, state it apart from the unreproduced symptom. Exception: when the fix is a one- or two-line change fully explained by the evidence and the user asked to "just fix it", proceed and report.
+Present the root cause and the proposed fix (what to change, risk, alternatives) and wait for the user's "ok". "Find the cause and fix it" is not "just fix it": still stop. A confirmed defect the user did not report goes in as a separate item (with `file:line`) and is fixed only if the user approves it explicitly; in the NOT-REPRODUCED case, state it apart from the unreproduced symptom. Exception: when the fix is a one- or two-line change fully explained by the evidence and the user asked to "just fix it", proceed and report.
 
 ## Step 4 — Fix
 

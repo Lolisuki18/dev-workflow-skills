@@ -4,7 +4,12 @@ Format: newest first. Skills are prompts, so "breaking" means a change in behavi
 
 ## [Unreleased]
 
+### Fixed (blind run of all 46 skills)
+- `refactor-planner`: checks what callers pass in and reports the bugs it leaves alone.
+- `migration-writer`, `feature-plan-writer`, `bug-investigator`: clearer rules for partial replies, new requirements in a reply, and "find the cause and fix it".
+
 ### Added
+- `security-reviewer` checklist: security headers, published source maps, security event logging, backups (asked under "Not checked", not reported as a finding), and an AI / LLM block (prompt injection, untrusted model output, tool permissions).
 - New skill `web-launch-checker` (skill 46 of the suite): read-only pre-launch website audit of 20 items in 5 groups (legal pages, personal data, content claims, accessibility basics, cookie consent), labels `[Launch Check X/4: Step]`, blockers vs advisories, report saved to `launch-check/launch-check-<date>.md` with the commit hash and a re-run diff. References: `detect-static.md`, `runtime-checks.md`, `legal-basis.md` (Vietnam 2026 data-protection, advertising and e-commerce law plus GDPR/CCPA, each claim tagged [F]/[S]/[U], last verified 2026-12-20), `report-template.md`. Evals: trigger rows 33-37, scenarios 16 and 16b with fixtures in `evals/fixtures/`.
 - Sourced Go, Rust, Android (Gradle) and iOS (Xcode/SwiftPM) coverage, loaded on demand: a "Tools and stack checks" block in the four `codebase-auditor` `architecture-<stack>.md` files; `security-reviewer/references/security-{go,rust,android,ios}.md`; `test-case-writer/references/stack-commands.md`; `ci-cd-setup/references/pipeline-stacks.md`; `performance-profiler/references/profiling-stacks.md`; `migration-writer/references/migration-stacks.md`; `bug-investigator/references/debug-stacks.md`; a safety-net block in `refactor-planner/references/refactor-catalog.md`. Each file cites the official pages it was checked against (2026-12-17); claims without a fetched page are marked `(practice)` or `(unverified)` (Apple documentation pages could not be retrieved). One pointer line was added to each affected `SKILL.md`.
 - `init-plan.py` / `plan-gate.py` project markers: `go.work`, `settings.gradle(.kts)`, `*.xcodeproj`, `*.xcworkspace` (a test covers every stack marker in both scripts).

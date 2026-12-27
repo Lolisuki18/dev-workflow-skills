@@ -59,7 +59,7 @@ Use the script's `gitignore=` result to choose the wording, in the user's langua
 
 ## Step 4 — Hand-off
 
-Summarize in ≤10 lines: requirement list, files touched count, main risks, any open question. Ask the user to approve. Do not begin implementation; approval and coding belong to the caller (`dev-lifecycle` Phase 2 → 3) or the user. Only after the user approves, run `init-plan.py --approve` (sets `Status: Approved` in the latest plan; `--status` prints it, `--require-approved` exits 3 if not approved). Never mark it Approved on your own.
+Summarize in ≤10 lines: requirement list, files touched count, main risks, any open question. Ask the user to approve. If the reply adds or changes a requirement, update the plan and its R-ids, show what changed and ask again unless the reply also approves. Do not begin implementation; approval and coding belong to the caller (`dev-lifecycle` Phase 2 → 3) or the user. Only after the user approves, run `init-plan.py --approve` (sets `Status: Approved` in the latest plan; `--status` prints it, `--require-approved` exits 3 if not approved). Never mark it Approved on your own.
 
 ## Updating plans during implementation
 

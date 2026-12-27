@@ -38,7 +38,7 @@ Load `references/migration-patterns.md` (Go, Rust, Android, iOS: also `reference
 - Present the plan as ordered releases (R1, R2…), what each deploys, and what is reversible.
 
 ### HARD STOP
-Wait for the user's approval of the strategy before writing files. Small scope (one additive column or table on a small project): one stop only; state the strategy, wait, then write.
+Wait for the user's approval of the strategy before writing files. A reply that answers only some of the questions is not approval unless it also has an approval word; with one, use the default you stated (or a `[Needs input]` gap) for the rest and list them. Small scope (one additive column or table on a small project): one stop only; state the strategy, wait, then write.
 
 ## Step 3 — Write
 
